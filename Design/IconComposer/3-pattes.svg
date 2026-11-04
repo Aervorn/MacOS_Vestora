@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g fill="#FFF4D6">
+    <rect x="351" y="248" width="22" height="70" rx="11"/>
+    <rect x="351" y="706" width="22" height="70" rx="11"/>
+    <rect x="248" y="351" width="70" height="22" rx="11"/>
+    <rect x="706" y="351" width="70" height="22" rx="11"/>
+    <rect x="426" y="248" width="22" height="70" rx="11"/>
+    <rect x="426" y="706" width="22" height="70" rx="11"/>
+    <rect x="248" y="426" width="70" height="22" rx="11"/>
+    <rect x="706" y="426" width="70" height="22" rx="11"/>
+    <rect x="501" y="248" width="22" height="70" rx="11"/>
+    <rect x="501" y="706" width="22" height="70" rx="11"/>
+    <rect x="248" y="501" width="70" height="22" rx="11"/>
+    <rect x="706" y="501" width="70" height="22" rx="11"/>
+    <rect x="576" y="248" width="22" height="70" rx="11"/>
+    <rect x="576" y="706" width="22" height="70" rx="11"/>
+    <rect x="248" y="576" width="70" height="22" rx="11"/>
+    <rect x="706" y="576" width="70" height="22" rx="11"/>
+    <rect x="651" y="248" width="22" height="70" rx="11"/>
+    <rect x="651" y="706" width="22" height="70" rx="11"/>
+    <rect x="248" y="651" width="70" height="22" rx="11"/>
+    <rect x="706" y="651" width="70" height="22" rx="11"/>
+  </g>
+</svg>

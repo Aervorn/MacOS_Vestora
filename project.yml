@@ -1,0 +1,75 @@
+# Projet XcodeGen : `xcodegen generate` crée Vestora.xcodeproj
+name: Vestora
+options:
+  bundleIdPrefix: io.github.aervorn
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: fr
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.1"
+    CURRENT_PROJECT_VERSION: "2"
+
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.10.0"
+
+targets:
+  Vestora:
+    type: application
+    platform: macOS
+    sources:
+      - path: Vestora
+    dependencies:
+      - package: Sparkle
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: Vestora
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSApplicationCategoryType: public.app-category.finance
+        LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
+        # Sparkle : appcast.xml à la racine du dépôt, réécrit par scripts/make-dmg.sh
+        SUFeedURL: https://raw.githubusercontent.com/Aervorn/MacOS_Vestora/main/appcast.xml
+        SUPublicEDKey: "$(SPARKLE_PUBLIC_ED_KEY)"
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        SUAutomaticallyUpdate: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.aervorn.vestora
+        PRODUCT_NAME: Vestora
+        # Clé publique EdDSA de Sparkle (la clé privée correspondante reste dans le trousseau de qui publie)
+        SPARKLE_PUBLIC_ED_KEY: "eZCHe74IeZ8DBTAY+tVftTLA2+kKJT3xD5e/QmhV2sE="
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Signature locale ("Sign to Run Locally") : pas besoin de compte développeur
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_APP_SANDBOX: NO
+    scheme:
+      testTargets:
+        - VestoraTests
+
+  # Tests sans app hôte : ils compilent directement les calculs (dossier Core, Foundation seulement).
+  # Plus rapide, et rien ne dépend du lancement de l'app (fenêtre, barre de menus, réseau, trousseau).
+  VestoraTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: VestoraTests
+      - path: Vestora/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.aervorn.vestora.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""

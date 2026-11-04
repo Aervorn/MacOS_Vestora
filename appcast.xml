@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Vestora</title>
+    <link>https://github.com/Aervorn/MacOS_Vestora</link>
+    <item>
+      <title>Vestora 0.1.1</title>
+      <pubDate>Wed, 04 Nov 2026 21:12:45 +0000</pubDate>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>First public version.</li>
+<li>Stock of your choice (symbol and company name), and a free-text broker on each sale.</li>
+<li><b>Hidden mode</b>: amounts and share counts are replaced with dots (eye button, View menu or ⇧⌘H). On at launch and after every lock.</li>
+<li><b>Sales</b>: new layout, figures in tiles and the gross proceeds highlighted.</li>
+<li>Cards tinted by role in the Simulator, Household income and Taxes: blue for input, purple for results, teal for parameters.</li>
+<li><b>Demo mode</b> with a fictitious portfolio, <b>About</b> window, New York Stock Exchange hours in Paris time on the dashboard.</li>
+<li>New app icon made for macOS 26: it adapts to the light, dark, clear and tinted icon styles.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Première version publique.</li>
+<li>Action suivie au choix (symbole et nom de la société), et broker libre sur chaque vente.</li>
+<li><b>Mode masqué</b> : les montants et les nombres d'actions sont remplacés par des points (bouton œil, menu Présentation ou ⇧⌘H). Actif au lancement et après chaque verrouillage.</li>
+<li><b>Ventes</b> : nouvelle présentation, chiffres en tuiles et produit brut mis en avant.</li>
+<li>Cartes teintées selon leur rôle dans le Simulateur, les Revenus du foyer et la Fiscalité : bleu pour la saisie, violet pour les résultats, sarcelle pour les paramètres.</li>
+<li><b>Mode démonstration</b> avec un portefeuille fictif, fenêtre <b>À propos</b>, horaires de la Bourse de New York en heure de Paris dans le tableau de bord.</li>
+<li>Nouvelle icône pensée pour macOS 26 : elle s'adapte aux styles d'icônes clair, sombre, transparent et teinté.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.1.1/Vestora-0.1.1.dmg" type="application/octet-stream" sparkle:edSignature="ydIzbAU/BZyq5aTNe9LTVvr/6Q+8T27xy2ST5ikvozx/BEPNYg+UkQZzybGmoKSV29v4wu5lUiuAcBl8sSPOAA==" length="6418353" />
+    </item>
+  </channel>
+</rss>
