@@ -4,26 +4,24 @@
     <title>Vestora</title>
     <link>https://github.com/Aervorn/MacOS_Vestora</link>
     <item>
-      <title>Vestora 0.1.1</title>
-      <pubDate>Wed, 04 Nov 2026 21:12:45 +0000</pubDate>
-      <sparkle:version>2</sparkle:version>
-      <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+      <title>Vestora 0.2.0</title>
+      <pubDate>Sun, 13 Dec 2026 18:07:18 +0000</pubDate>
+      <sparkle:version>3</sparkle:version>
+      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>First public version.</li>
-<li>Stock of your choice (symbol and company name), and a free-text broker on each sale.</li>
-<li><b>Hidden mode</b>: amounts and share counts are replaced with dots (eye button, View menu or ⇧⌘H). On at launch and after every lock.</li>
-<li><b>Sales</b>: new layout, figures in tiles and the gross proceeds highlighted.</li>
-<li>Cards tinted by role in the Simulator, Household income and Taxes: blue for input, purple for results, teal for parameters.</li>
-<li><b>Demo mode</b> with a fictitious portfolio, <b>About</b> window, New York Stock Exchange hours in Paris time on the dashboard.</li>
-<li>New app icon made for macOS 26: it adapts to the light, dark, clear and tinted icon styles.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Première version publique.</li>
-<li>Action suivie au choix (symbole et nom de la société), et broker libre sur chaque vente.</li>
-<li><b>Mode masqué</b> : les montants et les nombres d'actions sont remplacés par des points (bouton œil, menu Présentation ou ⇧⌘H). Actif au lancement et après chaque verrouillage.</li>
-<li><b>Ventes</b> : nouvelle présentation, chiffres en tuiles et produit brut mis en avant.</li>
-<li>Cartes teintées selon leur rôle dans le Simulateur, les Revenus du foyer et la Fiscalité : bleu pour la saisie, violet pour les résultats, sarcelle pour les paramètres.</li>
-<li><b>Mode démonstration</b> avec un portefeuille fictif, fenêtre <b>À propos</b>, horaires de la Bourse de New York en heure de Paris dans le tableau de bord.</li>
-<li>Nouvelle icône pensée pour macOS 26 : elle s'adapte aux styles d'icônes clair, sombre, transparent et teinté.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.1.1/Vestora-0.1.1.dmg" type="application/octet-stream" sparkle:edSignature="ydIzbAU/BZyq5aTNe9LTVvr/6Q+8T27xy2ST5ikvozx/BEPNYg+UkQZzybGmoKSV29v4wu5lUiuAcBl8sSPOAA==" length="6418353" />
+      <description><![CDATA[<ul><li><b>Before updating from 0.1</b>: use Settings › Backup › Sauvegarder maintenant (back up now), then import that archive on the first launch of 0.2.</li>
+<li>Vestora is rewritten with Tauri, Rust and React, with a new interface: sidebar, toolbar and three-column settings.</li>
+<li>New <b>timeline</b> of vestings, shares becoming sellable and sales, in either order.</li>
+<li>Your data is now encrypted on disk, opened with your password or Touch ID.</li>
+<li>Charts with axes, sale cards of equal size and a reorganized Taxes view.</li>
+<li>The window comes back with its size and position.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Avant de mettre à jour depuis la 0.1</b> : fais Réglages › Sauvegarde › Sauvegarder maintenant, puis importe cette archive au premier lancement de la 0.2.</li>
+<li>Vestora est réécrite avec Tauri, Rust et React, avec une nouvelle interface : barre latérale, barre d'outils et réglages sur trois colonnes.</li>
+<li>Nouvelle <b>frise</b> des vestings, des cessibilités et des ventes, dans les deux sens.</li>
+<li>Tes données sont désormais chiffrées sur le disque, avec ton mot de passe ou Touch ID.</li>
+<li>Graphiques avec axes, cartes de ventes de même taille et vue Fiscalité réorganisée.</li>
+<li>La fenêtre retrouve sa taille et sa position à la réouverture.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.2.0/Vestora-0.2.0.dmg" type="application/octet-stream" sparkle:edSignature="voLTa9pzBrmfSUOKcREyvlZbhIwMtkZumq5WxPL0CFBYM6VAtBJs2DZ6KFYW9RcIaHAGNj85ljnXXhSqZsJrBg==" length="14080544" />
     </item>
   </channel>
 </rss>
