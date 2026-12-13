@@ -1,6 +1,7 @@
 //! Commandes de l'application. Le fichier de données est une sauvegarde chiffrée, réécrite à chaque
 //! modification ; son mot de passe est saisi au lancement, ou relu du trousseau après Touch ID.
 
+mod imports;
 #[cfg(target_os = "macos")]
 mod mac;
 mod market;
@@ -21,6 +22,7 @@ use vestora_core::backup::{self, payload::BackupPayload};
 use vestora_core::dashboard::{self, Dashboard, Market};
 use vestora_core::edition::{self, Change};
 use vestora_core::registers::{self, Candidate, Registers};
+use vestora_core::verification::{Prices, Rates};
 use vestora_core::{demo, market::PricePoint, market::Quote};
 
 /// Dernières valeurs lues, gardées sur le Mac pour l'affichage au lancement.
@@ -36,6 +38,8 @@ struct Cache {
 struct Session {
     payload: BackupPayload,
     market: Cache,
+    /// Cours et taux de référence lus pour la vérification.
+    references: Option<(Prices, Rates)>,
     /// Vide en démonstration : rien n'est alors écrit.
     password: Option<String>,
 }
@@ -113,6 +117,7 @@ fn load(app: &AppHandle, state: &App, data: &[u8], password: &str) -> Result<Vie
     let session = Session {
         payload,
         market,
+        references: None,
         password: Some(password.to_string()),
     };
     let result = view(&session, Vec::new())?;
@@ -217,21 +222,33 @@ fn registers(state: State<'_, App>) -> Result<Registers, String> {
     Ok(registers_of(guard.as_ref().ok_or(CLOSED)?))
 }
 
-/// Le changement n'est gardé que s'il a pu être enregistré.
-#[tauri::command(async)]
-fn edit(app: AppHandle, state: State<'_, App>, change: Change) -> Result<Edited, String> {
+/// Applique une modification au contenu, qui n'est gardée que si elle a pu être enregistrée.
+fn mutate<T>(
+    app: &AppHandle,
+    state: &App,
+    change: impl FnOnce(&mut BackupPayload) -> Result<T, String>,
+) -> Result<(T, Edited), String> {
     let mut guard = state.0.lock().expect("session");
     let session = guard.as_mut().ok_or(CLOSED)?;
     let mut payload = session.payload.clone();
-    edition::apply(&mut payload, change, &Local)?;
+    let result = change(&mut payload)?;
     if let Some(password) = &session.password {
-        store::save(&data_file(&app, store::DATA)?, &mut payload, password)?;
+        store::save(&data_file(app, store::DATA)?, &mut payload, password)?;
     }
     session.payload = payload;
-    Ok(Edited {
+    let edited = Edited {
         view: view(session, Vec::new())?,
         registers: registers_of(session),
+    };
+    Ok((result, edited))
+}
+
+#[tauri::command(async)]
+fn edit(app: AppHandle, state: State<'_, App>, change: Change) -> Result<Edited, String> {
+    mutate(&app, &state, |payload| {
+        edition::apply(payload, change, &Local)
     })
+    .map(|(_, edited)| edited)
 }
 
 #[tauri::command(async)]
@@ -310,6 +327,7 @@ fn open_demo(state: State<'_, App>) -> Result<View, String> {
             history: demo::history(today),
             ..Cache::default()
         },
+        references: None,
         password: None,
     };
     let result = view(&session, Vec::new())?;
@@ -428,6 +446,13 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            imports::preview_calendar,
+            imports::import_calendar,
+            imports::preview_prices,
+            imports::import_prices,
+            imports::load_references,
+            imports::verification,
+            imports::replace_references,
             status,
             import_archive,
             unlock,

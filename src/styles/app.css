@@ -279,3 +279,14 @@ hr { margin: 6px 0; border: none; border-top: 1px solid var(--separator); }
 .sale-tile.gross { flex-grow: 3; max-width: none; border: 1px solid color-mix(in srgb, var(--sellable) 45%, transparent); background: color-mix(in srgb, var(--sellable) 18%, transparent); }
 .sale-tile.gross strong { font-size: 26px; }
 .sale-tile.missing { flex: 1; flex-direction: row; align-items: center; justify-content: flex-start; max-width: none; color: var(--holding); background: color-mix(in srgb, var(--holding) 12%, transparent); font-weight: 500; }
+
+select.button { appearance: none; }
+select.button:disabled { opacity: 0.5; }
+.modal.full { width: 1080px; max-width: 100%; }
+.modal .lots td, .modal .lots th { font-variant-numeric: tabular-nums; }
+.verify-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.verify-controls .input { width: 160px; }
+.verify-controls .input:first-child { width: 260px; }
+.page-summary { margin-right: auto; }
+.gap-out { color: var(--holding); font-weight: 600; }
+.warning-cell { color: var(--holding); }

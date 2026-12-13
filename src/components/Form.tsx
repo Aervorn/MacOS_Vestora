@@ -41,15 +41,17 @@ export function Field({ label, value, onChange, type = "text", placeholder, auto
 
 interface ModalProps {
   title: string;
-  large?: boolean;
+  large?: boolean | "full";
   error: string;
   canSave: boolean;
-  onSave: () => void;
+  /** Sans action, seul le bouton de fermeture est montré. */
+  onSave?: () => void;
+  saveLabel?: string;
   onCancel: () => void;
   children: ReactNode;
 }
 
-export function Modal({ title, large, error, canSave, onSave, onCancel, children }: ModalProps) {
+export function Modal({ title, large, error, canSave, onSave, saveLabel = "Enregistrer", onCancel, children }: ModalProps) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", key);
@@ -57,17 +59,17 @@ export function Modal({ title, large, error, canSave, onSave, onCancel, children
   }, [onCancel]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (canSave) onSave();
+    if (canSave) onSave?.();
   };
   return (
     <div className="overlay">
-      <form className={large ? "modal large" : "modal"} role="dialog" aria-label={title} onSubmit={submit}>
+      <form className={large === "full" ? "modal full" : large ? "modal large" : "modal"} role="dialog" aria-label={title} onSubmit={submit}>
         <h2>{title}</h2>
         {children}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="modal-foot">
-          <button type="button" className="button" onClick={onCancel}>Annuler</button>
-          <button className="button primary" disabled={!canSave}>Enregistrer</button>
+          <button type="button" className="button" onClick={onCancel}>{onSave ? "Annuler" : "Fermer"}</button>
+          {onSave && <button className="button primary" disabled={!canSave}>{saveLabel}</button>}
         </div>
       </form>
     </div>

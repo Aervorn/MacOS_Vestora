@@ -47,3 +47,6 @@ export function newYorkSession(day: string): string {
   const at = (time: string) => paris.format(new Date(`${day}T${time}:00${offset}`));
   return `${at("09:30")} – ${at("16:00")}`;
 }
+
+/** « 1 lot », « 2 lots ». */
+export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;

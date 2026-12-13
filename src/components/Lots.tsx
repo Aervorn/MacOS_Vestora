@@ -1,11 +1,13 @@
 import { useState, type CSSProperties } from "react";
-import { confirm } from "@tauri-apps/plugin-dialog";
+import { confirm, open as openFile } from "@tauri-apps/plugin-dialog";
 import {
-  ArrowUpDown, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Eye, EyeOff, Pencil, Plus, Trash2, TriangleAlert,
+  ArrowUpDown, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Eye, EyeOff, Pencil, Plus, ShieldCheck, Trash2, TriangleAlert,
 } from "lucide-react";
 import type { Edited, Figures, GrantRow, LotRow, Registers } from "../api";
 import * as show from "../format";
 import { useEditor } from "./useEditor";
+import { CalendarImportModal, PriceImportModal } from "./Imports";
+import Verify from "./Verify";
 import { GrantForm, LotForm, ScheduleForm, VestEntryForm } from "./LotForms";
 
 const STATUS: Record<LotRow["status"], string> = {
@@ -16,7 +18,10 @@ type Open =
   | { form: "grant"; grant?: GrantRow }
   | { form: "lot"; grant: GrantRow; lot?: LotRow }
   | { form: "schedule"; grant: GrantRow }
-  | { form: "vest" };
+  | { form: "vest" }
+  | { form: "verify" }
+  | { form: "calendar"; path: string }
+  | { form: "prices"; path: string };
 
 const SHARE = new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 0 });
 const VALUE_LABEL: Partial<Record<LotRow["status"], string>> = {
@@ -137,6 +142,11 @@ export default function Lots({ figures, registers, today, format, masked, onMask
     if (await confirm(message, { title: "Vestora", kind: "warning", okLabel: "Supprimer", cancelLabel: "Annuler" })) await run(change);
   };
 
+  const importFile = async (form: "calendar" | "prices") => {
+    const path = await openFile({ filters: [{ name: "Fichier CSV", extensions: ["csv", "txt"] }] });
+    if (path) show_({ form, path });
+  };
+
   return (
     <main className="main">
       <div className="titlebar" data-tauri-drag-region />
@@ -157,6 +167,19 @@ export default function Lots({ figures, registers, today, format, masked, onMask
           {allFolded ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}
         </button>
         <button className="button" onClick={() => show_({ form: "vest" })} disabled={!registers.grants.length}>Saisir un vesting</button>
+        <button className="button" onClick={() => show_({ form: "verify" })} disabled={!registers.grants.length}>
+          <ShieldCheck size={14} /> Vérifier les cours et taux
+        </button>
+        <select
+          className="button"
+          aria-label="Importer"
+          value=""
+          onChange={(e) => void importFile(e.target.value as "calendar" | "prices")}
+        >
+          <option value="" disabled>Importer…</option>
+          <option value="calendar">Calendrier de vesting (CSV)…</option>
+          <option value="prices" disabled={!registers.grants.length}>Cours de vesting (CSV)…</option>
+        </select>
         <button className="button primary" onClick={() => show_({ form: "grant" })}><Plus size={14} /> Nouvelle attribution</button>
       </div>
       {error && !open && <p className="notice" role="alert">{error}</p>}
@@ -242,6 +265,9 @@ export default function Lots({ figures, registers, today, format, masked, onMask
           </section>
         );
       })}
+      {open?.form === "verify" && <Verify onEdited={onEdited} onClose={() => setOpen(null)} />}
+      {open?.form === "calendar" && <CalendarImportModal path={open.path} format={format} onEdited={onEdited} onClose={() => setOpen(null)} />}
+      {open?.form === "prices" && <PriceImportModal path={open.path} onEdited={onEdited} onClose={() => setOpen(null)} />}
       {open?.form === "grant" && <GrantForm {...form} grant={open.grant} today={today} />}
       {open?.form === "lot" && <LotForm {...form} grant={open.grant} lot={open.lot} today={today} />}
       {open?.form === "schedule" && <ScheduleForm {...form} grant={open.grant} />}

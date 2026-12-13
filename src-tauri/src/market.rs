@@ -5,6 +5,7 @@ use rust_decimal::Decimal;
 use std::io::Read;
 use std::time::Duration;
 use vestora_core::market::{self, PricePoint, Quote};
+use vestora_core::verification::Prices;
 
 /// Même entrée du trousseau que l'app Swift : la clé déjà saisie est reprise.
 const SERVICE: &str = "io.github.aervorn.vestora";
@@ -87,4 +88,23 @@ fn ecb_rate(day: &str) -> Result<Decimal, String> {
     let url = format!("https://api.frankfurter.dev/v1/{day}");
     let body = get(&url, &[("base", "USD"), ("symbols", "EUR")], "Frankfurter")?;
     market::frankfurter_eur_per_usd(&body).map_err(|e| e.to_string())
+}
+
+/// Séances complètes entre deux jours, pour vérifier les cours de vesting.
+pub fn bars(symbol: &str, key: &str, start: NaiveDate, end: NaiveDate) -> Result<Prices, String> {
+    let url = format!("{TWELVE_DATA}/time_series");
+    let body = get(
+        &url,
+        &[
+            ("symbol", symbol),
+            ("interval", "1day"),
+            ("start_date", &start.to_string()),
+            ("end_date", &end.to_string()),
+            ("outputsize", "5000"),
+            ("adjust", "splits"),
+            ("apikey", key),
+        ],
+        "Twelve Data",
+    )?;
+    market::twelve_data_bars(&body).map_err(|e| e.to_string())
 }

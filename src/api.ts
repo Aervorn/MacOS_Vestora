@@ -201,7 +201,78 @@ export interface Edited {
   registers: Registers;
 }
 
+export interface CalendarPreview {
+  grants: { date: string; number: string; shares: string; lots: number; mismatch: boolean; existing: boolean }[];
+  sales: { date: string; quantity: string; lots: number }[];
+  lotCount: number;
+  pricedCount: number;
+  warnings: string[];
+  canImport: boolean;
+}
+
+export interface ImportReport {
+  grantsCreated: number;
+  lotsCreated: number;
+  salesCreated: number;
+  skippedGrants: string[];
+  skippedSales: string[];
+  unmatchedSaleLines: number;
+}
+
+export interface PricePreview {
+  rows: { date: string; lots: number; current: string[]; price: string; changes: number }[];
+  changes: number;
+  warnings: string[];
+}
+
+export type Reference = "delivery" | "close" | "previousClose" | "open" | "midpoint" | "nextClose";
+export type Scope = "price" | "rate" | "both";
+
+export interface VerificationOptions {
+  reference: Reference;
+  priceTolerance: string;
+  rateTolerance: string;
+}
+
+export interface Check {
+  date: string;
+  operationDate: string;
+  lotCount: number;
+  grants: string[];
+  inconsistent: boolean;
+  price: string | null;
+  referencePrice: string | null;
+  priceGap: string | null;
+  priceOut: boolean;
+  closeOffset: number | null;
+  rate: string | null;
+  referenceRate: string | null;
+  rateGap: string | null;
+  rateOut: boolean;
+  canReplacePrice: boolean;
+  canReplaceRate: boolean;
+}
+
+export interface Verification {
+  checks: Check[];
+  matches: [Reference, number][];
+  comparable: number;
+}
+
+export interface Imported<T> {
+  report: T;
+  edited: Edited;
+}
+
 export const api = {
+  previewCalendar: (path: string) => invoke<CalendarPreview>("preview_calendar", { path }),
+  importCalendar: (path: string) => invoke<Imported<ImportReport>>("import_calendar", { path }),
+  previewPrices: (path: string) => invoke<PricePreview>("preview_prices", { path }),
+  importPrices: (path: string) => invoke<Imported<number>>("import_prices", { path }),
+  loadReferences: () => invoke<string[]>("load_references"),
+  verification: (options: VerificationOptions) => invoke<Verification>("verification", { options }),
+  replaceReferences: (options: VerificationOptions, dates: string[], scope: Scope) =>
+    invoke<Imported<number>>("replace_references", { options, dates, scope }),
   workshop: (settings: WorkshopSettings) => invoke<Workshop | null>("workshop", { settings }),
   status: () => invoke<{ hasArchive: boolean; hasKey: boolean; canTouchId: boolean; touchId: boolean }>("status"),
   importArchive: (path: string, password: string, touchId: boolean) =>

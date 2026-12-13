@@ -1,5 +1,6 @@
 //! Lecture des réponses de Twelve Data et de Frankfurter. Aucun accès au réseau ici.
 
+use crate::verification::{Bar, Prices};
 use chrono::NaiveDate;
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
@@ -95,6 +96,40 @@ pub fn twelve_data_history(data: &[u8]) -> Result<Vec<PricePoint>, MarketError> 
     Ok(points)
 }
 
+/// Séances complètes (ouverture, plus haut, plus bas, clôture), pour la vérification.
+pub fn twelve_data_bars(data: &[u8]) -> Result<Prices, MarketError> {
+    #[derive(Deserialize)]
+    struct Row {
+        datetime: String,
+        open: Decimal,
+        high: Decimal,
+        low: Decimal,
+        close: Decimal,
+    }
+    #[derive(Deserialize)]
+    struct Response {
+        status: Option<String>,
+        message: Option<String>,
+        values: Option<Vec<Row>>,
+    }
+    let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
+    api_error(r.status.as_deref(), r.message)?;
+    Ok(r.values
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|row| {
+            let date = NaiveDate::parse_from_str(row.datetime.get(..10)?, "%Y-%m-%d").ok()?;
+            let bar = Bar {
+                open: row.open,
+                high: row.high,
+                low: row.low,
+                close: row.close,
+            };
+            Some((date, bar))
+        })
+        .collect())
+}
+
 /// Taux BCE de Frankfurter : nombre d'euros pour 1 $.
 pub fn frankfurter_eur_per_usd(data: &[u8]) -> Result<Decimal, MarketError> {
     #[derive(Deserialize)]
@@ -106,4 +141,18 @@ pub fn frankfurter_eur_per_usd(data: &[u8]) -> Result<Decimal, MarketError> {
         .get("EUR")
         .and_then(|n| Decimal::from_str(&n.to_string()).ok())
         .ok_or(MarketError::InvalidResponse)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seances_completes() {
+        let json = br#"{"values":[{"datetime":"2021-06-15","open":"52.5","high":"52.9","low":"51.8","close":"52.07"}],"status":"ok"}"#;
+        let bars = twelve_data_bars(json).unwrap();
+        let day = NaiveDate::from_ymd_opt(2021, 6, 15).unwrap();
+        assert_eq!(bars[&day].close, dec!(52.07));
+        assert!(twelve_data_bars(br#"{"status":"error","message":"x"}"#).is_err());
+    }
 }

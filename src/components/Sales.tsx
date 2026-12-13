@@ -140,8 +140,8 @@ interface FormProps {
 function SaleForm({ sale, broker: lastBroker, today, format, error, busy, onSubmit, onCancel }: FormProps) {
   const [date, setDate] = useState(sale?.date ?? today);
   const [broker, setBroker] = useState(sale?.broker ?? lastBroker);
-  const [price, setPrice] = useState(shown(sale?.priceUsd));
-  const [rate, setRate] = useState(shown(sale?.eurPerUsd));
+  const [price, setPrice] = useState(shown(sale?.priceUsd === "0" ? null : sale?.priceUsd));
+  const [rate, setRate] = useState(shown(sale?.eurPerUsd === "0" ? null : sale?.eurPerUsd));
   const [fees, setFees] = useState(shown(sale?.feesUsd));
   const [otherFees, setOtherFees] = useState(shown(sale?.otherFeesEur));
   const [note, setNote] = useState(sale?.note ?? "");

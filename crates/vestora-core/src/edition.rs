@@ -96,7 +96,11 @@ fn sold_lots(payload: &BackupPayload) -> HashSet<Uuid> {
 }
 
 /// La date d'origine est gardée tant que le jour ne change pas.
-fn date_for<Tz: TimeZone>(old: Option<AppleDate>, day: NaiveDate, zone: &Tz) -> AppleDate {
+pub(crate) fn date_for<Tz: TimeZone>(
+    old: Option<AppleDate>,
+    day: NaiveDate,
+    zone: &Tz,
+) -> AppleDate {
     match old {
         Some(date) if date.day(zone) == day => date,
         _ => AppleDate::noon(day, zone),
