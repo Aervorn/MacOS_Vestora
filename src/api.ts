@@ -194,7 +194,21 @@ export type Change =
       otherFeesEur: string; note: string; broker: string; repatriationRate: string | null;
       repatriationDate: string | null; quantities: Record<string, string>;
     }
-  | { kind: "deleteSale"; id: string };
+  | { kind: "deleteSale"; id: string }
+  | { kind: "setProfile"; year: number; field: ProfileField; value: string | null }
+  | { kind: "saveBox"; year: number; code: string; amount: string; customKind: string | null; note: string }
+  | { kind: "deleteBox"; year: number; code: string }
+  | {
+      kind: "applyDeclaration"; year: number; boxes: DeclarationBox[]; advanceReceived: string | null;
+      children: number | null; replace: boolean;
+    }
+  | { kind: "applyNotice"; year: number; notice: Notice }
+  | { kind: "saveRules"; year: number; rules: RulesInput; today: string };
+
+export type ProfileField =
+  | "parts" | "isCouple" | "children" | "advanceReceived" | "priorReferenceIncome1" | "priorReferenceIncome2"
+  | "carriedLosses" | "netTaxableIncome" | "taxReductions" | "taxCredits" | "withholdingPaid"
+  | "priorIncome1" | "priorIncome2" | "priorIncome3";
 
 export interface Edited {
   view: View;
@@ -290,4 +304,150 @@ export const api = {
   refresh: () => invoke<View>("refresh"),
   saveApiKey: (key: string) => invoke<void>("save_api_key", { key }),
   close: () => invoke<void>("close_session"),
+};
+
+/* Revenus du foyer et fiscalité. */
+
+export interface BoxRow {
+  code: string;
+  label: string;
+  kindLabel: string | null;
+  amount: string;
+}
+
+export interface IncomeScreen {
+  year: number;
+  years: number[];
+  household: {
+    parts: string;
+    isCouple: boolean;
+    children: number;
+    advanceReceived: string;
+    priorReferenceIncome1: string | null;
+    priorReferenceIncome2: string | null;
+    estimate1: string | null;
+    estimate2: string | null;
+  };
+  summary: {
+    salary1Gross: string | null;
+    salary1Deduction: string;
+    salary2Gross: string | null;
+    salary2Deduction: string;
+    otherIncome: string | null;
+    deductions: string | null;
+    netTaxableIncome: string;
+    flatIncome: string | null;
+    socialBase: string;
+    donations: string | null;
+    childcare: string | null;
+    childcareRetained: string;
+    childcareCap: string;
+    homeEmployment: string | null;
+    reductionsUsed: string;
+    credits: string;
+    withholding: string;
+  };
+  comparison: { label: string; app: string; notice: string | null; gap: string | null; ok: boolean; bold: boolean }[] | null;
+  hasSales: boolean;
+  sections: { title: string; boxes: BoxRow[] }[];
+  boxCount: number;
+  catalog: { code: string; label: string; computed: boolean }[];
+  kinds: { id: string; label: string }[];
+}
+
+export interface DeclarationBox {
+  code: string;
+  amount: number;
+  customKind?: string | null;
+  note: string;
+}
+
+export interface ReadDeclaration {
+  preview: {
+    year: number;
+    boxes: { code: string; label: string; amount: string; previous: string | null; new: boolean }[];
+    skipped: BoxRow[];
+    advanceReceived: string | null;
+    children: number | null;
+  };
+  boxes: DeclarationBox[];
+}
+
+export type Notice = Partial<Record<
+  | "taxableIncome" | "progressiveTax" | "reductions" | "flatTax" | "netIncomeTax" | "socialCharges"
+  | "totalDue" | "referenceIncome" | "parts",
+  number
+>>;
+
+export interface Rules {
+  brackets: { upTo: string | null; percent: string }[];
+  quotientCap: string;
+  threshold: string;
+  allowancePercent: string;
+  socialPatrimonyPercent: string;
+  socialActivityPercent: string;
+  salaryContributionPercent: string;
+  flatTaxPercent: string;
+  cdhrPercent: string | null;
+  provisional: boolean;
+  updated: string | null;
+}
+
+export interface RulesInput {
+  brackets: { upTo: string | null; percent: string }[];
+  quotientCap: string;
+  threshold: string;
+  allowancePercent: string;
+  socialPatrimonyPercent: string;
+  socialActivityPercent: string;
+  salaryContributionPercent: string;
+  flatTaxPercent: string;
+  cdhrPercent: string | null;
+}
+
+export interface TaxScreen {
+  year: number;
+  years: number[];
+  issues: string[];
+  figures: {
+    gross: string; fees: string; acquisitionGain: string; capitalGain: string; totalTax: string;
+    effectiveRate: string; net: string; fxGain: string;
+  };
+  composition: { key: string; label: string; value: string; ratio: string }[];
+  household: {
+    boxCount: number; netTaxableIncome: string; flatIncome: string | null; withholding: string; parts: string;
+    isCouple: boolean; carriedLosses: string; taxReductions: string; taxCredits: string;
+  };
+  bases: {
+    acquisitionGainGross: string; losses: string | null; acquisitionGain: string; threshold: string;
+    underThreshold: string; allowancePercent: string; allowance: string; overThreshold: string | null;
+    capitalGainGross: string; carriedLosses: string | null; capitalGain: string; referenceIncome: string;
+  };
+  taxes: {
+    progressive: string; marginalPercent: string; flat: string; flatPercent: string; income: string;
+    socialPatrimony: string; socialActivity: string | null; salaryContribution: string | null; social: string;
+    cehr: string | null; cdhr: string | null; total: string; gainAfterAllowance: string; allowance: string;
+    overThreshold: string | null; capitalGain: string;
+  };
+  notice: {
+    taxableIncome: string; progressiveTax: string; reductions: string | null; reductionsCapped: boolean;
+    flatTax: string; credits: string | null; highIncome: string | null; netIncomeTax: string;
+    socialCharges: string; withholding: string; advances: string | null; balance: string; refund: boolean;
+    realDue: string | null; gap: string | null;
+  };
+  sales: { date: string; quantity: string; priceUsd: string; eurPerUsd: string; gross: string | null }[];
+  quotient: {
+    priorIncomes: (string | null)[]; exceeds: boolean | null; average: string | null; exceptional: string;
+    without: string; with: string; savings: string;
+  } | null;
+  rules: Rules;
+  defaultRules: Rules;
+}
+
+export const taxApi = {
+  income: (year: number | null) => invoke<IncomeScreen>("income_screen", { year }),
+  tax: (year: number | null) => invoke<TaxScreen>("tax_screen", { year }),
+  readDeclaration: (path: string, year: number) => invoke<ReadDeclaration>("read_declaration", { path, year }),
+  readNotice: (path: string, year: number) => invoke<{ year: number; notice: Notice }>("read_notice", { path, year }),
+  officialBareme: () => invoke<{ year: number; brackets: Rules["brackets"] }>("official_bareme"),
 };

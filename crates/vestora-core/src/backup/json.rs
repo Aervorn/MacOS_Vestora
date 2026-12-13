@@ -21,6 +21,15 @@ pub fn number<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Decimal, D::
     parse(&serde_json::Number::deserialize(deserializer)?.to_string())
 }
 
+/// Écrit un nombre JSON exact, comme Swift encode un `Decimal`.
+pub fn as_number<S: Serializer>(value: &Decimal, serializer: S) -> Result<S::Ok, S::Error> {
+    to_number(*value).serialize(serializer)
+}
+
+pub fn to_number(value: Decimal) -> serde_json::Number {
+    serde_json::from_str(&value.normalize().to_string()).expect("un décimal est un nombre JSON")
+}
+
 /// Décimal enregistré en texte (`ExactDecimal`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ExactDecimal(pub Decimal);

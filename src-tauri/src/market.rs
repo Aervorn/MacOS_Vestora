@@ -4,6 +4,7 @@ use chrono::{Months, NaiveDate};
 use rust_decimal::Decimal;
 use std::io::Read;
 use std::time::Duration;
+use vestora_core::declaration_import::{self, Bareme, BAREME_URL};
 use vestora_core::market::{self, PricePoint, Quote};
 use vestora_core::verification::Prices;
 
@@ -107,4 +108,12 @@ pub fn bars(symbol: &str, key: &str, start: NaiveDate, end: NaiveDate) -> Result
         "Twelve Data",
     )?;
     market::twelve_data_bars(&body).map_err(|e| e.to_string())
+}
+
+/// Barème de l'impôt sur le revenu publié sur service-public.gouv.fr.
+pub fn official_bareme() -> Result<Bareme, String> {
+    let body = get(BAREME_URL, &[], "service-public.gouv.fr")?;
+    declaration_import::bareme(&String::from_utf8_lossy(&body)).ok_or_else(|| {
+        "Le barème n'a pas été reconnu sur la page : sa présentation a peut-être changé.".into()
+    })
 }

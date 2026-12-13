@@ -108,3 +108,72 @@ pub fn read(data: &[u8], year: i32) -> TaxRules {
     }
     rules
 }
+
+/// Mêmes clés que l'encodage Swift, pour que l'archive reste lisible par les deux applications.
+pub fn write(rules: &TaxRules) -> Vec<u8> {
+    let number = |d: Decimal| serde_json::Value::Number(super::json::to_number(d));
+    let list = |brackets: &[TaxBracket]| {
+        brackets
+            .iter()
+            .map(|b| {
+                let mut entry = serde_json::Map::new();
+                if let Some(up_to) = b.up_to {
+                    entry.insert("upTo".into(), number(up_to));
+                }
+                entry.insert("rate".into(), number(b.rate));
+                serde_json::Value::Object(entry)
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut map = serde_json::Map::new();
+    map.insert("year".into(), rules.year.into());
+    map.insert("isProvisional".into(), rules.is_provisional.into());
+    map.insert("brackets".into(), list(&rules.brackets).into());
+    map.insert("cehrSingle".into(), list(&rules.cehr_single).into());
+    map.insert("cehrCouple".into(), list(&rules.cehr_couple).into());
+    if let Some(rate) = rules.cdhr_rate {
+        map.insert("cdhrRate".into(), number(rate));
+    }
+    macro_rules! write {
+        ($($key:literal => $field:ident),*) => {
+            $(map.insert($key.into(), number(rules.$field));)*
+        };
+    }
+    write!(
+        "quotientCapPerHalfPart" => quotient_cap_per_half_part,
+        "acquisitionGainThreshold" => acquisition_gain_threshold,
+        "acquisitionGainAllowance" => acquisition_gain_allowance,
+        "socialRatePatrimony" => social_rate_patrimony,
+        "socialRateActivity" => social_rate_activity,
+        "salaryContributionRate" => salary_contribution_rate,
+        "flatTaxIncomeRate" => flat_tax_income_rate,
+        "cdhrThresholdSingle" => cdhr_threshold_single,
+        "cdhrThresholdCouple" => cdhr_threshold_couple,
+        "salaryDeductionMin" => salary_deduction_min,
+        "salaryDeductionMax" => salary_deduction_max,
+        "childcareRate" => childcare_rate,
+        "childcareCapPerChild" => childcare_cap_per_child,
+        "homeEmploymentRate" => home_employment_rate,
+        "homeEmploymentCap" => home_employment_cap,
+        "homeEmploymentCapPerChild" => home_employment_cap_per_child,
+        "homeEmploymentCapMax" => home_employment_cap_max,
+        "donationHardshipRate" => donation_hardship_rate,
+        "donationHardshipCap" => donation_hardship_cap,
+        "donationOtherRate" => donation_other_rate,
+        "donationOtherIncomeLimit" => donation_other_income_limit
+    );
+    serde_json::to_vec(&map).expect("JSON")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parametres_relus_apres_ecriture() {
+        for year in [2024, 2025, 2027] {
+            let rules = TaxRules::defaults(year);
+            assert_eq!(read(&write(&rules), year), rules);
+        }
+    }
+}

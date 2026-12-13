@@ -10,6 +10,8 @@ import Dashboard from "./components/Dashboard";
 import Timeline from "./components/Timeline";
 import Lots from "./components/Lots";
 import Sales from "./components/Sales";
+import Tax from "./components/Tax";
+import Income from "./components/Income";
 
 const REFRESH_MINUTES = 5;
 
@@ -98,6 +100,8 @@ export default function App() {
     registers, format, masked, today: view.dashboard.today, onMask: () => setMasked(!masked), onEdited: edited,
   };
 
+  const screenProps = { today: view.dashboard.today, format, masked, onMask: () => setMasked(!masked), onEdited: edited };
+
   return (
     <div className={screen === "dashboard" ? "layout" : "layout wide"}>
       <Sidebar demo={view.demo} screen={screen} onScreen={setScreen} onClose={close} onExport={() => void exportArchive()} />
@@ -113,6 +117,10 @@ export default function App() {
           />
           <Timeline data={view.dashboard} format={format} />
         </>
+      ) : screen === "tax" ? (
+        <Tax {...screenProps} />
+      ) : screen === "income" ? (
+        <Income {...screenProps} />
       ) : screen === "simulator" ? (
         <Simulator data={view.dashboard} format={format} masked={masked} onMask={() => setMasked(!masked)} />
       ) : tableProps && screen === "lots" ? (

@@ -2,24 +2,21 @@
 
 use crate::backup::payload::TaxProfileRecord;
 use crate::backup::BackupError;
-use crate::declaration::{BoxKind, DeclarationSummary};
+use crate::declaration::{BoxKind, DeclarationBox, DeclarationSummary};
 use crate::rules::{Household, TaxRules};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
-use serde::Deserialize;
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct StoredBox {
-    code: String,
-    #[serde(deserialize_with = "crate::backup::json::number")]
-    amount: Decimal,
-    custom_kind: Option<String>,
-}
 
 /// Foyer sans profil enregistré : aucun revenu, une part.
 pub fn empty() -> Household {
     Household::new(dec!(0), dec!(1), false)
+}
+
+pub fn boxes(profile: &TaxProfileRecord) -> Result<Vec<DeclarationBox>, BackupError> {
+    if profile.boxes_data.0.is_empty() {
+        return Ok(Vec::new());
+    }
+    serde_json::from_slice(&profile.boxes_data.0).map_err(|_| BackupError::UnreadableContent)
 }
 
 /// D'après les cases de la déclaration si elles existent, sinon d'après les champs saisis.
@@ -27,11 +24,7 @@ pub fn from_profile(
     profile: &TaxProfileRecord,
     rules: &TaxRules,
 ) -> Result<Household, BackupError> {
-    let boxes: Vec<StoredBox> = if profile.boxes_data.0.is_empty() {
-        Vec::new()
-    } else {
-        serde_json::from_slice(&profile.boxes_data.0).map_err(|_| BackupError::UnreadableContent)?
-    };
+    let boxes = boxes(profile)?;
     let prior: Vec<Decimal> = [
         profile.prior_reference_income1,
         profile.prior_reference_income2,
@@ -56,15 +49,7 @@ pub fn from_profile(
         household.tax_credits = profile.tax_credits.0;
         household.withholding_paid = profile.withholding_paid.0;
     } else {
-        let kinds: Vec<(BoxKind, Decimal)> = boxes
-            .iter()
-            .map(|b| {
-                let kind = BoxKind::of_code(&b.code)
-                    .or_else(|| b.custom_kind.as_deref().and_then(BoxKind::from_name))
-                    .unwrap_or(BoxKind::Info);
-                (kind, b.amount)
-            })
-            .collect();
+        let kinds: Vec<(BoxKind, Decimal)> = boxes.iter().map(|b| (b.kind(), b.amount)).collect();
         let declaration = DeclarationSummary::compute(&kinds, rules);
         household.net_taxable_income = declaration.net_taxable_income();
         household.declaration = Some(declaration);

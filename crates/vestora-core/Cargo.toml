@@ -11,6 +11,7 @@ base64 = "0.22"
 chrono.workspace = true
 lzfse_rust = "0.2"
 pbkdf2 = "0.12"
+regex = "1"
 rust_decimal.workspace = true
 rust_decimal_macros.workspace = true
 serde = { version = "1", features = ["derive"] }

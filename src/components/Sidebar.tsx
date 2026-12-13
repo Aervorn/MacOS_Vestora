@@ -3,11 +3,12 @@ import {
   Calculator, ChartNoAxesColumn, HardDriveDownload, Layers, Lock, Newspaper, Receipt, SlidersHorizontal, TrendingUp, Users,
 } from "lucide-react";
 
-const SOON = [
-  { title: "Foyer", items: [["Fiscalité", Calculator], ["Revenus", Users], ["Actualités", Newspaper]] },
+const HOUSEHOLD = [
+  ["tax", "Fiscalité", Calculator],
+  ["income", "Revenus", Users],
 ] as const;
 
-export type Screen = "dashboard" | "simulator" | "lots" | "sales";
+export type Screen = "dashboard" | "simulator" | "lots" | "sales" | "tax" | "income";
 
 const SCREENS = [
   ["dashboard", "Tableau de bord", ChartNoAxesColumn],
@@ -60,16 +61,20 @@ export default function Sidebar({ demo, screen, onScreen, onClose, onExport }: P
           <Icon size={15} /> {label}
         </button>
       ))}
-      {SOON.map((group) => (
-        <div key={group.title}>
-          <div className="nav-title">{group.title}</div>
-          {group.items.map(([label, Icon]) => (
-            <div key={label} className="nav-item soon" title="Bientôt">
-              <Icon size={15} /> {label}
-            </div>
-          ))}
-        </div>
+      <div className="nav-title">Foyer</div>
+      {HOUSEHOLD.map(([id, label, Icon]) => (
+        <button
+          key={id}
+          className={screen === id ? "nav-item active" : "nav-item"}
+          aria-current={screen === id ? "page" : undefined}
+          onClick={() => onScreen(id)}
+        >
+          <Icon size={15} /> {label}
+        </button>
       ))}
+      <div className="nav-item soon" title="Bientôt">
+        <Newspaper size={15} /> Actualités
+      </div>
       <div className="sidebar-foot">
         {demo && <div className="demo-note">Démonstration<br />Portefeuille et cours fictifs</div>}
         {!demo && (

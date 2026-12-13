@@ -5,7 +5,10 @@ mod imports;
 #[cfg(target_os = "macos")]
 mod mac;
 mod market;
+#[cfg(target_os = "macos")]
+mod pdf;
 mod store;
+mod taxes;
 
 use chrono::{Local, NaiveDate};
 use rust_decimal::Decimal;
@@ -446,6 +449,11 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            taxes::income_screen,
+            taxes::tax_screen,
+            taxes::read_declaration,
+            taxes::read_notice,
+            taxes::official_bareme,
             imports::preview_calendar,
             imports::import_calendar,
             imports::preview_prices,

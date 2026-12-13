@@ -290,3 +290,79 @@ select.button:disabled { opacity: 0.5; }
 .page-summary { margin-right: auto; }
 .gap-out { color: var(--holding); font-weight: 600; }
 .warning-cell { color: var(--holding); }
+
+/* Revenus du foyer et fiscalité. */
+.intro { margin: -4px 0 0; }
+.years { display: flex; flex-wrap: wrap; gap: 4px; }
+.imports { display: flex; flex-wrap: wrap; gap: 8px; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-variant-numeric: tabular-nums; }
+.panel h2 { display: flex; align-items: center; gap: 7px; margin: 0; }
+.panel p { margin: 0; }
+.panel h3, .modal h3 { margin: 6px 0 0; font-size: var(--text-m); color: var(--text-secondary); }
+.panel-input { border-color: color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 5%, var(--card)); }
+.panel-result { border-color: color-mix(in srgb, var(--sellable) 28%, transparent); }
+.panel-settings { border-style: dashed; }
+.panel .foot { margin-top: auto; padding-top: 6px; }
+.amount-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.amount-line small, .box-label small, .condition small { display: block; color: var(--text-secondary); font-size: var(--text-s); }
+.amount-line .amount { white-space: nowrap; }
+.amount-line.subtotal { font-weight: 600; }
+.amount-line.detail, .amount-line.deduction { color: var(--text-secondary); }
+.amount-line.detail > span:first-child { padding-left: 14px; }
+.amount-line.total { font-size: var(--text-l); font-weight: 700; }
+.number-field { display: flex; align-items: center; gap: 8px; }
+.number-field > span:first-child { flex: 1; }
+.number-field > span:first-child:empty { display: none; }
+.number-field .field { width: 120px; text-align: right; }
+.number-field .unit { min-width: 12px; color: var(--text-secondary); }
+.check.left { justify-content: flex-start; font-size: var(--text-m); }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper span { flex: 1; }
+.suggestion { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.compare-table { width: 100%; border-collapse: collapse; }
+.compare-table th, .compare-table td { padding: 4px 0 4px 8px; text-align: right; font-weight: 400; }
+.compare-table thead th { color: var(--text-secondary); font-size: var(--text-s); }
+.compare-table th[scope="row"] { padding-left: 0; text-align: left; }
+.compare-table td { white-space: nowrap; }
+.compare-table tr.bold > * { font-weight: 600; }
+.box-section { display: flex; flex-direction: column; gap: 6px; }
+.box-row { display: flex; align-items: center; gap: 10px; }
+.box-code { display: inline-block; min-width: 46px; padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: var(--text-s); font-weight: 600; text-align: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.box-label { flex: 1; min-width: 0; }
+.box-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.box-add .code { width: 80px; }
+.box-add .title { width: 180px; }
+.box-add .amount-input { width: 120px; text-align: right; }
+.selectable { -webkit-user-select: text; user-select: text; }
+
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.figure { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--separator); border-radius: var(--radius-l); background: var(--card); font-variant-numeric: tabular-nums; }
+.figure span { color: var(--text-secondary); }
+.figure strong { font-size: 22px; }
+.figure small { color: var(--text-secondary); font-size: var(--text-s); }
+.figure.net strong { color: var(--sellable); }
+.figure.total { border-color: transparent; background: linear-gradient(135deg, #e8720c, #d7263d); color: #ffffff; }
+.figure.total span, .figure.total small { color: #ffffff; }
+.figure.total strong { font-size: 28px; }
+.composition { display: flex; gap: 2px; height: 14px; overflow: hidden; border-radius: 7px; }
+.composition span { flex-basis: 0; min-width: 2px; }
+.part-income { --dot: var(--danger); }
+.part-social { --dot: var(--holding); }
+.part-high { --dot: #9b5de5; }
+.part-fees { --dot: var(--upcoming); }
+.part-net { --dot: var(--sellable); }
+.composition span { background: var(--dot); }
+.dot::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 4px; background: var(--dot); }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.columns > div { display: flex; flex-direction: column; gap: 8px; }
+.condition { display: flex; gap: 8px; }
+.condition svg { flex: none; margin-top: 1px; }
+.ask { color: var(--holding); }
+.parameters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
+.parameters small { display: block; color: var(--text-secondary); font-size: var(--text-s); }
+.parameters-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; }
+.bracket { display: flex; align-items: center; gap: 8px; }
+.bracket > span:first-child { flex: 1; }
+.bracket > .field:first-child { flex: 1; }
+.bracket .rate { width: 90px; flex: none; }
