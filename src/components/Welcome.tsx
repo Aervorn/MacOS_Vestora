@@ -1,17 +1,18 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { open } from "@tauri-apps/plugin-dialog";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { confirm, open } from "@tauri-apps/plugin-dialog";
+import { Fingerprint } from "lucide-react";
 import { api, type View } from "../api";
 
-export default function Welcome({ onOpen }: { onOpen: (view: View) => void }) {
+export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view: View) => void }) {
+  const [canTouchId, setCanTouchId] = useState(false);
+  const [touchId, setTouchId] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const asked = useRef(false);
   const [hasArchive, setHasArchive] = useState(false);
   const [path, setPath] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    api.status().then((status) => setHasArchive(status.hasArchive)).catch((e) => setError(String(e)));
-  }, []);
 
   const run = async (action: () => Promise<View>) => {
     setBusy(true);
@@ -24,6 +25,23 @@ export default function Welcome({ onOpen }: { onOpen: (view: View) => void }) {
     }
   };
 
+  useEffect(() => {
+    api
+      .status()
+      .then((status) => {
+        setHasArchive(status.hasArchive);
+        setCanTouchId(status.canTouchId);
+        setTouchId(status.touchId && status.hasArchive);
+        setRemember(!status.hasArchive || status.touchId);
+        // Une seule fois, au lancement.
+        if (auto && status.touchId && status.hasArchive && !asked.current) {
+          asked.current = true;
+          void run(api.unlockTouchId);
+        }
+      })
+      .catch((e) => setError(String(e)));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const choose = async () => {
     const chosen = await open({ filters: [{ name: "Sauvegarde Vestora", extensions: ["vestora"] }] });
     if (chosen) {
@@ -33,9 +51,17 @@ export default function Welcome({ onOpen }: { onOpen: (view: View) => void }) {
     }
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    void run(() => (path ? api.importArchive(path, password) : api.unlock(password)));
+    const keep = canTouchId && remember;
+    if (path && hasArchive) {
+      const ok = await confirm(
+        "Remplacer les données de l'application par cette sauvegarde ?\nLes données actuelles sont gardées dans le dossier « sauvegardes ».",
+        { title: "Vestora", kind: "warning", okLabel: "Remplacer", cancelLabel: "Annuler" },
+      );
+      if (!ok) return;
+    }
+    void run(() => (path ? api.importArchive(path, password, keep) : api.unlock(password, keep)));
   };
 
   const askPassword = path !== null || hasArchive;
@@ -51,6 +77,11 @@ export default function Welcome({ onOpen }: { onOpen: (view: View) => void }) {
               ? "Saisis le mot de passe de ta sauvegarde."
               : "Importe une sauvegarde chiffrée faite avec Vestora pour retrouver tes données."}
         </p>
+        {touchId && !path && (
+          <button className="button primary" onClick={() => void run(api.unlockTouchId)} disabled={busy}>
+            <Fingerprint size={15} /> Déverrouiller avec Touch ID
+          </button>
+        )}
         {askPassword && (
           <form onSubmit={submit}>
             <input
@@ -62,6 +93,12 @@ export default function Welcome({ onOpen }: { onOpen: (view: View) => void }) {
               onChange={(e) => setPassword(e.target.value)}
               autoFocus
             />
+            {canTouchId && (
+              <label className="check">
+                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                Ouvrir avec Touch ID la prochaine fois
+              </label>
+            )}
             <button className="button primary" disabled={busy || !password}>
               {busy ? "Ouverture…" : "Ouvrir"}
             </button>
@@ -76,7 +113,7 @@ export default function Welcome({ onOpen }: { onOpen: (view: View) => void }) {
             Voir la démonstration
           </button>
         </div>
-        <p className="hint">Cette version est en lecture seule : la saisie se fait encore dans l'app actuelle.</p>
+        <p className="hint">Version en cours de migration : ce que tu saisis ici n'apparaît pas dans l'app Swift.</p>
       </div>
     </div>
   );

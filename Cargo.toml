@@ -13,3 +13,7 @@ chrono = { version = "0.4", default-features = false, features = ["std", "serde"
 rust_decimal = { version = "1", features = ["serde"] }
 rust_decimal_macros = "1"
 uuid = { version = "1", features = ["serde", "v4"] }
+
+# Chiffrement de la sauvegarde : sans cela, chaque enregistrement est très lent en développement.
+[profile.dev.package."*"]
+opt-level = 3

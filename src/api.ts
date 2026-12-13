@@ -118,11 +118,103 @@ export interface Workshop {
   warnings: string[];
 }
 
+export interface LotRow {
+  id: string;
+  date: string;
+  quantity: string;
+  currentQuantity: string | null;
+  remaining: string | null;
+  fmvUsd: string | null;
+  eurPerUsd: string | null;
+  shareValueEur: string | null;
+  remainingValueEur: string | null;
+  status: "sold" | "upcoming" | "holding" | "sellable";
+  sellableFrom: string;
+  hasSales: boolean;
+}
+
+export interface GrantRow {
+  id: string;
+  date: string;
+  number: string;
+  shares: string;
+  note: string;
+  lotsTotal: string;
+  mismatch: boolean;
+  hasSales: boolean;
+  breakdown: Breakdown | null;
+  lots: LotRow[];
+}
+
+export interface Breakdown {
+  dominant: LotRow["status"];
+  parts: { status: LotRow["status"]; shares: string; ratio: string; value_eur: string | null }[];
+}
+
+export interface SaleRow {
+  id: string;
+  date: string;
+  priceUsd: string;
+  eurPerUsd: string;
+  feesUsd: string;
+  otherFeesEur: string;
+  note: string;
+  broker: string;
+  repatriationRate: string | null;
+  repatriationDate: string | null;
+  quantity: string;
+  grossEur: string | null;
+  fxGainEur: string | null;
+  parts: { number: string; date: string; quantity: string; lots: number }[];
+  lines: { lotId: string; vestDate: string; grant: string; quantity: string }[];
+}
+
+export interface Registers {
+  grants: GrantRow[];
+  sales: SaleRow[];
+}
+
+export interface Candidate {
+  lotId: string;
+  vestDate: string;
+  grant: string;
+  available: string;
+  missingData: boolean;
+}
+
+export type Change =
+  | { kind: "saveGrant"; id: string | null; date: string; number: string; shares: string; note: string }
+  | { kind: "deleteGrant"; id: string }
+  | { kind: "saveLot"; grantId: string; id: string | null; date: string; quantity: string; fmvUsd: string | null; eurPerUsd: string | null }
+  | { kind: "deleteLot"; id: string }
+  | { kind: "addSchedule"; grantId: string; total: string; firstDate: string; firstPercent: string; quarters: number }
+  | { kind: "vestEntry"; date: string; fmvUsd: string | null; amountUsd: string | null; quantity: string | null; eurPerUsd: string; fromEcb: boolean }
+  | {
+      kind: "saveSale"; id: string | null; date: string; priceUsd: string; eurPerUsd: string; feesUsd: string;
+      otherFeesEur: string; note: string; broker: string; repatriationRate: string | null;
+      repatriationDate: string | null; quantities: Record<string, string>;
+    }
+  | { kind: "deleteSale"; id: string };
+
+export interface Edited {
+  view: View;
+  registers: Registers;
+}
+
 export const api = {
   workshop: (settings: WorkshopSettings) => invoke<Workshop | null>("workshop", { settings }),
-  status: () => invoke<{ hasArchive: boolean; hasKey: boolean }>("status"),
-  importArchive: (path: string, password: string) => invoke<View>("import_archive", { path, password }),
-  unlock: (password: string) => invoke<View>("unlock", { password }),
+  status: () => invoke<{ hasArchive: boolean; hasKey: boolean; canTouchId: boolean; touchId: boolean }>("status"),
+  importArchive: (path: string, password: string, touchId: boolean) =>
+    invoke<View>("import_archive", { path, password, touchId }),
+  unlock: (password: string, touchId: boolean) => invoke<View>("unlock", { password, touchId }),
+  unlockTouchId: () => invoke<View>("unlock_touch_id"),
+  registers: () => invoke<Registers>("registers"),
+  edit: (change: Change) => invoke<Edited>("edit", { change }),
+  candidates: (date: string, editing: string | null) => invoke<Candidate[]>("candidates", { date, editing }),
+  allocate: (total: string, date: string, editing: string | null) =>
+    invoke<Record<string, string>>("allocate", { total, date, editing }),
+  ecbRate: (date: string) => invoke<string>("ecb_rate", { date }),
+  exportArchive: (path: string) => invoke<void>("export_archive", { path }),
   openDemo: () => invoke<View>("open_demo"),
   refresh: () => invoke<View>("refresh"),
   saveApiKey: (key: string) => invoke<void>("save_api_key", { key }),

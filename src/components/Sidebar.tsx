@@ -1,18 +1,22 @@
 import { Fragment } from "react";
 import {
-  Calculator, ChartNoAxesColumn, Layers, Lock, Newspaper, Receipt, SlidersHorizontal, TrendingUp, Users,
+  Calculator, ChartNoAxesColumn, HardDriveDownload, Layers, Lock, Newspaper, Receipt, SlidersHorizontal, TrendingUp, Users,
 } from "lucide-react";
 
 const SOON = [
-  { title: "Tableaux", items: [["Lots", Layers], ["Ventes", Receipt]] },
   { title: "Foyer", items: [["Fiscalité", Calculator], ["Revenus", Users], ["Actualités", Newspaper]] },
 ] as const;
 
-export type Screen = "dashboard" | "simulator";
+export type Screen = "dashboard" | "simulator" | "lots" | "sales";
 
 const SCREENS = [
   ["dashboard", "Tableau de bord", ChartNoAxesColumn],
   ["simulator", "Simulateur", SlidersHorizontal],
+] as const;
+
+const TABLES = [
+  ["lots", "Lots", Layers],
+  ["sales", "Ventes", Receipt],
 ] as const;
 
 interface Props {
@@ -20,9 +24,10 @@ interface Props {
   screen: Screen;
   onScreen: (screen: Screen) => void;
   onClose: () => void;
+  onExport: () => void;
 }
 
-export default function Sidebar({ demo, screen, onScreen, onClose }: Props) {
+export default function Sidebar({ demo, screen, onScreen, onClose, onExport }: Props) {
   return (
     <nav className="sidebar" aria-label="Sections">
       <div className="titlebar" data-tauri-drag-region />
@@ -44,6 +49,17 @@ export default function Sidebar({ demo, screen, onScreen, onClose }: Props) {
           )}
         </Fragment>
       ))}
+      <div className="nav-title">Tableaux</div>
+      {TABLES.map(([id, label, Icon]) => (
+        <button
+          key={id}
+          className={screen === id ? "nav-item active" : "nav-item"}
+          aria-current={screen === id ? "page" : undefined}
+          onClick={() => onScreen(id)}
+        >
+          <Icon size={15} /> {label}
+        </button>
+      ))}
       {SOON.map((group) => (
         <div key={group.title}>
           <div className="nav-title">{group.title}</div>
@@ -56,6 +72,11 @@ export default function Sidebar({ demo, screen, onScreen, onClose }: Props) {
       ))}
       <div className="sidebar-foot">
         {demo && <div className="demo-note">Démonstration<br />Portefeuille et cours fictifs</div>}
+        {!demo && (
+          <button className="nav-item" onClick={onExport} title="Exporter une sauvegarde chiffrée">
+            <HardDriveDownload size={15} /> Exporter…
+          </button>
+        )}
         <button className="nav-item" onClick={onClose}>
           <Lock size={15} /> {demo ? "Quitter la démonstration" : "Verrouiller"}
         </button>

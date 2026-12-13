@@ -75,7 +75,16 @@ pub fn history(symbol: &str, key: &str, today: NaiveDate) -> Result<Vec<PricePoi
 
 /// Dernier taux BCE publié (€ pour 1 $), sans clé.
 pub fn ecb_eur_per_usd() -> Result<Decimal, String> {
-    let url = "https://api.frankfurter.dev/v1/latest";
-    let body = get(url, &[("base", "USD"), ("symbols", "EUR")], "Frankfurter")?;
+    ecb_rate("latest")
+}
+
+/// Taux BCE d'un jour ; un jour non ouvré donne le dernier taux publié avant.
+pub fn ecb_eur_per_usd_on(day: NaiveDate) -> Result<Decimal, String> {
+    ecb_rate(&day.format("%Y-%m-%d").to_string())
+}
+
+fn ecb_rate(day: &str) -> Result<Decimal, String> {
+    let url = format!("https://api.frankfurter.dev/v1/{day}");
+    let body = get(&url, &[("base", "USD"), ("symbols", "EUR")], "Frankfurter")?;
     market::frankfurter_eur_per_usd(&body).map_err(|e| e.to_string())
 }

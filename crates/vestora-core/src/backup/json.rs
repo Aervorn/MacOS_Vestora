@@ -42,6 +42,16 @@ impl<'de> Deserialize<'de> for ExactDecimal {
 pub struct AppleDate(pub f64);
 
 impl AppleDate {
+    /// Midi du jour donné dans le fuseau : le jour ne change pas d'un fuseau voisin à l'autre.
+    pub fn noon<Tz: TimeZone>(day: NaiveDate, zone: &Tz) -> Self {
+        let noon = day.and_hms_opt(12, 0, 0).expect("midi existe");
+        let seconds = zone
+            .from_local_datetime(&noon)
+            .earliest()
+            .map_or_else(|| noon.and_utc().timestamp(), |d| d.timestamp());
+        AppleDate(seconds as f64 - APPLE_EPOCH)
+    }
+
     /// Jour calendaire dans le fuseau donné (celui du Mac, comme dans l'app Swift).
     pub fn day<Tz: TimeZone>(self, zone: &Tz) -> NaiveDate {
         let seconds = (self.0 + APPLE_EPOCH).floor() as i64;
