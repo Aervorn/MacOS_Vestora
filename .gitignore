@@ -17,3 +17,6 @@ Support/Info.plist
 # Builds
 build/
 dist/
+
+# Rust
+target/

@@ -1,0 +1,72 @@
+//! Types JSON tels que les écrit le `JSONEncoder` de Swift.
+
+use base64::{engine::general_purpose::STANDARD, Engine};
+use chrono::{DateTime, NaiveDate, TimeZone};
+use rust_decimal::Decimal;
+use serde::{de::Error, Deserialize, Deserializer, Serialize, Serializer};
+use std::str::FromStr;
+
+/// Secondes entre le 1er janvier 1970 et le 1er janvier 2001, origine des dates de Swift.
+const APPLE_EPOCH: f64 = 978_307_200.0;
+
+fn parse<E: Error>(text: &str) -> Result<Decimal, E> {
+    // Au-delà de la précision de `rust_decimal` (28 chiffres), la valeur est arrondie.
+    Decimal::from_str(text)
+        .or_else(|_| Decimal::from_scientific(text))
+        .map_err(|_| E::custom(format!("Nombre illisible : {text}")))
+}
+
+/// Un `Decimal` de Swift encodé comme nombre JSON, lu sans passer par un flottant.
+pub fn number<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Decimal, D::Error> {
+    parse(&serde_json::Number::deserialize(deserializer)?.to_string())
+}
+
+/// Décimal enregistré en texte (`ExactDecimal`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ExactDecimal(pub Decimal);
+
+impl Serialize for ExactDecimal {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.0.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for ExactDecimal {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        parse(&String::deserialize(deserializer)?).map(ExactDecimal)
+    }
+}
+
+/// Instant enregistré par Swift : secondes depuis le 1er janvier 2001 (UTC).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AppleDate(pub f64);
+
+impl AppleDate {
+    /// Jour calendaire dans le fuseau donné (celui du Mac, comme dans l'app Swift).
+    pub fn day<Tz: TimeZone>(self, zone: &Tz) -> NaiveDate {
+        let seconds = (self.0 + APPLE_EPOCH).floor() as i64;
+        DateTime::from_timestamp(seconds, 0)
+            .unwrap_or_default()
+            .with_timezone(zone)
+            .date_naive()
+    }
+}
+
+/// `Data` de Swift : texte en base64.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Base64(pub Vec<u8>);
+
+impl Serialize for Base64 {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&STANDARD.encode(&self.0))
+    }
+}
+
+impl<'de> Deserialize<'de> for Base64 {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        STANDARD
+            .decode(String::deserialize(deserializer)?)
+            .map(Base64)
+            .map_err(D::Error::custom)
+    }
+}
