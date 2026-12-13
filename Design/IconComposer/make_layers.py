@@ -1,7 +1,7 @@
 """Calques de l'icône de Vestora pour Icon Composer (macOS 26).
 
 Tous sur le même canevas de 1024 × 1024 : ils se superposent sans réglage.
-Écrit les SVG ici, copie dans Vestora/AppIcon.icon/Assets ceux qu'utilise l'icône,
+Écrit les SVG ici, copie dans swift/Vestora/AppIcon.icon/Assets ceux qu'utilise l'icône,
 et assemble Design/Vestora-icon.svg (icône complète, pour le README).
 
     python3 Design/IconComposer/make_layers.py
@@ -11,7 +11,7 @@ import shutil
 from pathlib import Path
 
 HERE = Path(__file__).parent
-ICON_ASSETS = HERE.parent.parent / "Vestora" / "AppIcon.icon" / "Assets"
+ICON_ASSETS = HERE.parent.parent / "swift" / "Vestora" / "AppIcon.icon" / "Assets"
 C, R, W = 512, 412, 44
 HEAD = '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">\n'
 

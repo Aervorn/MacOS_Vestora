@@ -13,6 +13,9 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  /* Première utilisation sans sauvegarde : on choisit un mot de passe. */
+  const [creating, setCreating] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
 
   const run = async (action: () => Promise<View>) => {
     setBusy(true);
@@ -46,6 +49,7 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
     const chosen = await open({ filters: [{ name: "Sauvegarde Vestora", extensions: ["vestora"] }] });
     if (chosen) {
       setPath(chosen);
+      setCreating(false);
       setPassword("");
       setError("");
     }
@@ -54,6 +58,14 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const keep = canTouchId && remember;
+    if (creating) {
+      if (password !== confirmation) {
+        setError("Les deux mots de passe sont différents.");
+        return;
+      }
+      void run(() => api.createPortfolio(password, keep));
+      return;
+    }
     if (path && hasArchive) {
       const ok = await confirm(
         "Remplacer les données de l'application par cette sauvegarde ?\nLes données actuelles sont gardées dans le dossier « sauvegardes ».",
@@ -64,18 +76,20 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
     void run(() => (path ? api.importArchive(path, password, keep) : api.unlock(password, keep)));
   };
 
-  const askPassword = path !== null || hasArchive;
+  const askPassword = path !== null || hasArchive || creating;
 
   return (
     <div className="welcome" data-tauri-drag-region>
       <div className="welcome-card">
         <h1>Vestora</h1>
         <p className="muted">
-          {path
-            ? path.split("/").pop()
-            : hasArchive
-              ? "Saisis le mot de passe de ta sauvegarde."
-              : "Importe une sauvegarde chiffrée faite avec Vestora pour retrouver tes données."}
+          {creating
+            ? "Choisis un mot de passe d'au moins 8 caractères. Il chiffre tes données et tes sauvegardes : sans lui, rien ne peut être récupéré."
+            : path
+              ? path.split("/").pop()
+              : hasArchive
+                ? "Saisis le mot de passe de ta sauvegarde."
+                : "Commence un nouveau portefeuille, ou importe une sauvegarde Vestora. Tu viens de la version 0.1 ? Choisis la dernière dans iCloud Drive › Vestora."}
         </p>
         {touchId && !path && (
           <button className="button primary" onClick={() => void run(api.unlockTouchId)} disabled={busy}>
@@ -87,33 +101,56 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
             <input
               className="field"
               type="password"
-              placeholder="Mot de passe de la sauvegarde"
-              aria-label="Mot de passe de la sauvegarde"
+              placeholder={creating ? "Nouveau mot de passe" : "Mot de passe de la sauvegarde"}
+              aria-label={creating ? "Nouveau mot de passe" : "Mot de passe de la sauvegarde"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoFocus
             />
+            {creating && (
+              <input
+                className="field"
+                type="password"
+                placeholder="Confirme le mot de passe"
+                aria-label="Confirme le mot de passe"
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+              />
+            )}
             {canTouchId && (
               <label className="check">
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
                 Ouvrir avec Touch ID la prochaine fois
               </label>
             )}
-            <button className="button primary" disabled={busy || !password}>
-              {busy ? "Ouverture…" : "Ouvrir"}
+            <button className="button primary" disabled={busy || (creating ? password.length < 8 : !password)}>
+              {busy ? "Ouverture…" : creating ? "Créer" : "Ouvrir"}
             </button>
           </form>
         )}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="welcome-actions">
-          <button className={askPassword ? "button plain" : "button primary"} onClick={choose} disabled={busy}>
+          {!hasArchive && !path && (
+            <button
+              className={creating ? "button plain" : "button primary"}
+              onClick={() => {
+                setCreating(!creating);
+                setPassword("");
+                setConfirmation("");
+                setError("");
+              }}
+              disabled={busy}
+            >
+              {creating ? "Annuler" : "Créer un portefeuille"}
+            </button>
+          )}
+          <button className={askPassword || !hasArchive ? "button plain" : "button primary"} onClick={choose} disabled={busy}>
             {hasArchive ? "Importer une autre sauvegarde…" : "Choisir une sauvegarde…"}
           </button>
           <button className="button plain" onClick={() => void run(api.openDemo)} disabled={busy}>
             Voir la démonstration
           </button>
         </div>
-        <p className="hint">Version en cours de migration : ce que tu saisis ici n'apparaît pas dans l'app Swift.</p>
       </div>
     </div>
   );

@@ -181,32 +181,3 @@ struct BackupPayload: Codable, Equatable, Sendable {
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }
-
-// Archives 0.1.0 : le numéro d'attribution s'appelait « schwabID ».
-extension BackupPayload.GrantRecord {
-    private enum CodingKeys: String, CodingKey {
-        case uuid, grantNumber, grantDate, sharesGranted, note, lots
-        case legacyGrantNumber = "schwabID"
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        uuid = try container.decode(UUID.self, forKey: .uuid)
-        grantNumber = try container.decodeIfPresent(String.self, forKey: .grantNumber)
-            ?? container.decodeIfPresent(String.self, forKey: .legacyGrantNumber) ?? ""
-        grantDate = try container.decode(Date.self, forKey: .grantDate)
-        sharesGranted = try container.decode(ExactDecimal.self, forKey: .sharesGranted)
-        note = try container.decode(String.self, forKey: .note)
-        lots = try container.decode([BackupPayload.LotRecord].self, forKey: .lots)
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(uuid, forKey: .uuid)
-        try container.encode(grantNumber, forKey: .grantNumber)
-        try container.encode(grantDate, forKey: .grantDate)
-        try container.encode(sharesGranted, forKey: .sharesGranted)
-        try container.encode(note, forKey: .note)
-        try container.encode(lots, forKey: .lots)
-    }
-}

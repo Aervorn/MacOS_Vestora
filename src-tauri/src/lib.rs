@@ -261,6 +261,29 @@ fn import_archive(
     Ok(result)
 }
 
+/// Premier lancement sans sauvegarde : un portefeuille vide, chiffré avec le mot de passe choisi.
+#[tauri::command(async)]
+fn create_portfolio(
+    app: AppHandle,
+    state: State<'_, App>,
+    password: String,
+    touch_id: bool,
+) -> Result<View, String> {
+    let path = data_file(&app, store::DATA)?;
+    // Jamais par-dessus des données existantes.
+    if path.exists() {
+        return Err("Des données existent déjà sur ce Mac.".into());
+    }
+    if password.chars().count() < 8 {
+        return Err("Le mot de passe doit faire au moins 8 caractères.".into());
+    }
+    let mut payload = BackupPayload::empty(env!("CARGO_PKG_VERSION"));
+    store::save(&path, &mut payload, &password)?;
+    let mut result = load(&app, &state, &read_data(&app)?, &password)?;
+    result.errors = remember(&password, touch_id);
+    Ok(result)
+}
+
 #[tauri::command(async)]
 fn unlock(
     app: AppHandle,
@@ -759,6 +782,7 @@ pub fn run() {
             import_archive,
             unlock,
             unlock_touch_id,
+            create_portfolio,
             set_touch_id,
             registers,
             edit,

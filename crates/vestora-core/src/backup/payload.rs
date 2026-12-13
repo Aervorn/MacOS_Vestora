@@ -22,6 +22,23 @@ pub struct BackupPayload {
     pub settings: BTreeMap<String, SettingValue>,
 }
 
+impl BackupPayload {
+    /// Portefeuille vide, pour commencer sans sauvegarde à importer.
+    pub fn empty(app_version: &str) -> Self {
+        BackupPayload {
+            format_version: CURRENT_VERSION,
+            created_at: AppleDate(0.0),
+            app_version: app_version.to_string(),
+            grants: Vec::new(),
+            sales: Vec::new(),
+            corporate_actions: Vec::new(),
+            tax_profiles: Vec::new(),
+            tax_parameters: Vec::new(),
+            settings: BTreeMap::new(),
+        }
+    }
+}
+
 /// Réglage de l'app : `{"bool": true}`, `{"int": 5}` ou `{"string": "dark"}`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

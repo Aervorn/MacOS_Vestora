@@ -149,3 +149,11 @@ fn cours_intrajournaliers() {
     assert!(demo.windows(2).all(|p| p[0].date < p[1].date));
     assert_eq!(demo[64].date, "2026-12-11T20:30:00Z");
 }
+
+#[test]
+fn portefeuille_vide() {
+    let payload = vestora_core::backup::payload::BackupPayload::empty("0.2.0");
+    let d = dashboard::build(&payload, &Market::default(), &Utc, day(2026, 12, 13)).unwrap();
+    assert_eq!(d.lots, 0);
+    assert!(d.grants.is_empty());
+}

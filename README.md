@@ -100,29 +100,33 @@ One sheet per year with the boxes of your tax return (salaries, investment incom
 
 Public articles about your stock's company, in French and English (Yahoo Finance and Google News), without duplicates. Sources known to be paywalled are hidden by default.
 
+### 🗓️ Timeline
+
+Past and upcoming vestings, lots becoming sellable and sales on a single timeline, next to the dashboard or full page with the stock price, in chronological or reverse order.
+
 ### 🙈 Hidden mode
 
-The eye button in the toolbar, **View › Hide Amounts**, or ⇧⌘H: personal amounts and share counts are replaced with dots (`•••• €`). The price, rate, dates and percentages stay visible. Vestora starts hidden and hides again every time the screen locks or the Mac sleeps; the menu bar then only shows the price.
+The eye button in the toolbar, or ⇧⌘H: personal amounts and share counts are replaced with dots (`•••• €`). The price, rate, dates and percentages stay visible. Vestora opens hidden and hides again every time it locks.
 
 ### 🎭 Demo mode
 
-Settings › Demo shows a fictitious portfolio (two Apple share grants, two sales and an invented household) to show the app around or take screenshots. It lives in a separate in-memory database: your data is neither shown nor modified, and the demo is turned off at every launch.
+“Voir la démonstration” (see the demo), on the welcome screen (use **Verrouiller** to get back to it), shows a fictitious portfolio (two Apple share grants, two sales and an invented household) to show the app around or take screenshots. Your data is neither shown nor modified.
 
 ### 🔐 Lock
 
-Vestora can ask for Touch ID (or your login password) at launch, then after sleep or screen lock.
+Your data is encrypted on disk with your password, asked when the app opens (or Touch ID if you turn it on). Vestora locks when the screen locks, when the Mac sleeps, or with the **Verrouiller** (lock) button.
 
 ### 💾 Encrypted backup
 
-Settings › Backup: every day (if your data changed), Vestora writes a `.vestora` archive to `iCloud Drive/Vestora` or a folder of your choice, and keeps the 30 most recent.
+Every day (if your data changed), Vestora writes a `.vestora` archive to `iCloud Drive/Vestora` or a folder of your choice, and keeps the 30 most recent. **Exporter** (export) writes one wherever you like.
 
 - **AES-256-GCM** encryption, with a key derived from your password (PBKDF2-HMAC-SHA256, 600,000 iterations). Without the password an archive is unreadable, on iCloud too.
-- Restoring shows what the archive contains before replacing your data, and first keeps a safety copy of your current data.
-- **Limitations:** keep your password in a password manager: without it, no archive can be restored. The Twelve Data key isn't backed up.
+- Before restoring, Vestora puts a copy of your current data aside.
+- **Limitations:** keep your password in a password manager: without it, nothing can be recovered. The Twelve Data key isn't backed up.
 
 ### 🖥️ Menu bar
 
-The stock price, the value of your shares or both, in the menu bar; a click opens a panel with the value you hold and can sell.
+The stock price, the value of your shares or both; its menu gives the value you hold and can sell.
 
 ## 🧩 Compatibility
 
@@ -134,23 +138,25 @@ The stock price, the value of your shares or both, in the menu bar; a click open
 
 ## ⚙️ Getting started
 
-1. **Settings › Market data**: choose the stock to follow (symbol and company name) and paste a free [Twelve Data](https://twelvedata.com/register) key (800 credits a day; Vestora uses about 200). Without a key, the rate is the latest ECB rate and the price isn't read.
-2. **Lots**: add your grants (or import your spreadsheet), then their vesting schedule.
-3. **Sales**: record your past sales.
-4. **Household income** and **Taxes**: fill in your household so the taxes are right.
-5. **Settings › Backup**: choose a password to turn on the daily backup.
+1. On first launch, **Créer un portefeuille** (create a portfolio) with a password of at least 8 characters, or import a `.vestora` backup.
+2. **Settings**: choose the stock to follow (symbol and company name) and paste a free [Twelve Data](https://twelvedata.com/register) key (800 credits a day). Without a key, the rate is the latest ECB rate and the price isn't read.
+3. **Lots**: add your grants (or import your spreadsheet), then their vesting schedule.
+4. **Sales**: record your past sales.
+5. **Income** and **Taxes**: fill in your household so the taxes are right.
+
+**Coming from version 0.1?** Before updating, use **Settings › Backup › Sauvegarder maintenant** (back up now). On the first launch of 0.2, choose that archive (in `iCloud Drive/Vestora` or your folder) and type its password: 0.2 doesn't read the old database directly, which stays untouched on your Mac.
 
 ## 🔐 Required permissions
 
 | Permission | Why | When |
 |---|---|---|
-| **Keychain** | The Twelve Data key and the backup password are stored there. | On first use; after an update, macOS may ask again: click **Always Allow**. |
-| **Touch ID** | App lock (optional). | At launch and on wake, if the lock is on. |
+| **Keychain** | The Twelve Data key is stored there, and your password if you turn on Touch ID. | On first use; after an update, macOS may ask again: click **Always Allow**. |
+| **Touch ID** | Opening the app (optional). | On opening and after a lock. |
 | **iCloud Drive** | Writing backups to `iCloud Drive/Vestora`. | On the first backup. |
 
 ## 🔒 Privacy
 
-Vestora collects nothing and sends nothing about you: no account, no analytics, no tracking. Your grants, sales and income stay on your Mac (`~/Library/Application Support/Vestora/Vestora.store`) and, encrypted, in your own backups. The only network requests are:
+Vestora collects nothing and sends nothing about you: no account, no analytics, no tracking. Your grants, sales and income stay on your Mac (encrypted in `~/Library/Application Support/io.github.aervorn.vestora/`) and in your own backups. The only network requests are:
 
 - the stock price and the €/$ rate (Twelve Data, with your key);
 - the ECB reference rate (Frankfurter);
@@ -179,9 +185,17 @@ None of these requests contains your quantities, amounts or income.
 
 ## 🔄 Updating
 
-Vestora updates itself: it checks for a new version once a day and offers to install it, with its release notes (or use **Vestora › Rechercher les mises à jour…**). Updates are signed, and Vestora refuses any file that wasn't signed by the author. Automatic checking can be turned off in **Settings › Updates**. Your data and settings are kept.
+Vestora updates itself: it checks for a new version once a day and offers to install it, with its release notes (or use **Mises à jour** at the bottom of the sidebar). Updates are signed, and Vestora refuses any file that wasn't signed by the author. Automatic checking can be turned off in **Settings › Updates**. Your data and settings are kept.
 
 ## 📝 Changelog
+
+### 0.2.0
+- **Before updating from 0.1**: use Settings › Backup › Sauvegarder maintenant (back up now), then import that archive on the first launch of 0.2.
+- Vestora is rewritten with Tauri, Rust and React, with a new interface: sidebar, toolbar and three-column settings.
+- New **timeline** of vestings, shares becoming sellable and sales, in either order.
+- Your data is now encrypted on disk, opened with your password or Touch ID.
+- Charts with axes, sale cards of equal size and a reorganized Taxes view.
+- The window comes back with its size and position.
 
 ### 0.1.1
 - First public version.
@@ -197,32 +211,29 @@ Vestora updates itself: it checks for a new version once a day and offers to ins
 
 ## 🛠️ Building from source
 
-Requirements: Xcode 26 or later, macOS 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (the Xcode project is generated from `project.yml`).
+Requirements: macOS 26, the Xcode command line tools, [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io).
 
 ```bash
-brew install xcodegen
 git clone https://github.com/Aervorn/MacOS_Vestora.git
 cd MacOS_Vestora
-xcodegen generate
-open Vestora.xcodeproj
+pnpm install
+pnpm tauri dev     # run the app
+cargo test         # run the tests
+pnpm tauri build   # build the app
 ```
 
-Choose the **Vestora** scheme and **My Mac**, then **Product › Run** (⌘R). Tests run with **Product › Test** (⌘U). The project is set to **Sign to Run Locally**: no Apple developer account is needed. After a `git pull` that adds or removes files, run `xcodegen generate` again.
+No Apple developer account is needed.
 
 ```
-Vestora/
-├── VestoraApp.swift        entry point, SwiftData database, windows and menus
-├── Core/                   UI-free logic (tested): taxes, simulator, imports, backup, formatting
-├── Models/                 SwiftData models, backup snapshot and restore
-├── Services/               market data (Twelve Data, ECB), news, backup, keychain, lock, updates
-├── Views/                  SwiftUI interface
-└── AppIcon.icon            app icon (Icon Composer)
-VestoraTests/               tests (Swift Testing)
+crates/vestora-core/        UI-free logic (tested): taxes, simulator, imports, backup
+src-tauri/                  Tauri application: market data, news, files, keychain, menu bar
+src/                        React interface
 Design/                     icon layers, DMG background and the scripts that generate them
-scripts/make-dmg.sh         builds the DMG of a release and the Sparkle appcast
+scripts/release.sh          builds a release: DMG, Tauri updates and appcast
+swift/                      previous Swift version (0.1), kept for reference
 ```
 
-To build a DMG like the published ones, `scripts/make-dmg.sh` generates the project, archives the app, checks its signature and creates the disk image. It needs [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`) and a signing certificate, whose name is set at the top of the script. It also signs the DMG for Sparkle and rewrites `appcast.xml`, which needs an EdDSA key in your keychain (`generate_keys`, shipped with Sparkle) whose public part is in `project.yml`.
+Publishing with `scripts/release.sh` also needs [create-dmg](https://github.com/create-dmg/create-dmg), a signing certificate, a Tauri update key and Sparkle's `sign_update` tool.
 
 ## 🤝 Contributing & issues
 
@@ -230,7 +241,7 @@ Bug reports, ideas and pull requests are welcome!
 
 - **Found a bug?** [Open an issue](https://github.com/Aervorn/MacOS_Vestora/issues/new) with your macOS version, what you did and what happened. A screenshot in **hidden mode** helps a lot, without revealing your figures.
 - **A tax calculation that looks wrong?** Say which rule is involved and, if possible, the reference (BOFiP, article of the CGI): that's the most useful.
-- **A pull request?** Keep it focused on one change, and make sure the tests pass (⌘U). Interface texts are in French.
+- **A pull request?** Keep it focused on one change, and make sure the tests pass (`cargo test`). Interface texts are in French.
 
 ## ⚠️ Disclaimer
 
@@ -241,5 +252,3 @@ Vestora isn't affiliated with any broker, any share issuer or Twelve Data. Their
 ## 📄 License
 
 Vestora is released under the [MIT License](LICENSE).
-
-Updates use [Sparkle](https://sparkle-project.org), released under the MIT License.

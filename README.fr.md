@@ -100,29 +100,33 @@ Une fiche par année avec les cases de la déclaration (salaires, revenus de cap
 
 Les articles publics sur la société de ton action, en français et en anglais (Yahoo Finance et Google Actualités), sans doublons. Les sources connues pour être payantes sont masquées par défaut.
 
+### 🗓️ Frise
+
+Vestings passés et à venir, lots qui deviennent cessibles et ventes, sur une seule ligne du temps, à côté du tableau de bord ou en pleine page avec le cours de l'action. L'ordre se choisit : chronologique ou inversé.
+
 ### 🙈 Mode masqué
 
-Bouton œil de la barre d'outils, menu **Présentation › Masquer les montants**, ou ⇧⌘H : les montants personnels et les nombres d'actions sont remplacés par des points (`•••• €`). Le cours, le taux, les dates et les pourcentages restent visibles. Vestora démarre masquée et le redevient à chaque verrouillage de l'écran ou mise en veille ; la barre de menus n'affiche alors que le cours.
+Le bouton œil de la barre d'outils ou ⇧⌘H : les montants personnels et les nombres d'actions sont remplacés par des points (`•••• €`). Le cours, le taux, les dates et les pourcentages restent visibles. Vestora s'ouvre masquée, et le redevient à chaque verrouillage.
 
 ### 🎭 Mode démonstration
 
-Réglages › Démonstration affiche un portefeuille fictif (deux attributions d'actions Apple, deux ventes et un foyer inventés) pour montrer l'app ou faire des captures d'écran. Il vit dans une base séparée, en mémoire : tes données ne sont ni affichées ni modifiées, et la démonstration se désactive à chaque lancement.
+« Voir la démonstration », sur l'écran d'accueil (après **Verrouiller** si l'app est ouverte), affiche un portefeuille fictif (deux attributions d'actions Apple, deux ventes et un foyer inventé) pour montrer l'app ou faire une capture d'écran. Tes données ne sont ni affichées ni modifiées.
 
 ### 🔐 Verrouillage
 
-Vestora peut demander Touch ID (ou le mot de passe de ta session) au lancement, puis après la mise en veille ou le verrouillage de l'écran.
+Tes données sont chiffrées sur le disque par ton mot de passe, demandé à l'ouverture (ou Touch ID si tu l'actives). Vestora se verrouille quand l'écran se verrouille, quand le Mac se met en veille, ou avec le bouton **Verrouiller**.
 
 ### 💾 Sauvegarde chiffrée
 
-Réglages › Sauvegarde : chaque jour (si les données ont changé), Vestora écrit une archive `.vestora` dans `iCloud Drive/Vestora` ou le dossier de ton choix, et garde les 30 plus récentes.
+Chaque jour (si les données ont changé), Vestora écrit une archive `.vestora` dans `iCloud Drive/Vestora` ou le dossier de ton choix, et garde les 30 dernières. **Exporter** en écrit une où tu veux.
 
-- Chiffrement **AES-256-GCM**, clé dérivée de ton mot de passe (PBKDF2-HMAC-SHA256, 600 000 itérations). Sans le mot de passe, une archive est illisible, y compris sur iCloud.
-- La restauration affiche le contenu de l'archive avant de remplacer les données, et garde d'abord une copie de sécurité des données actuelles.
-- **Limites :** note ton mot de passe dans un gestionnaire de mots de passe : sans lui, aucune archive ne peut être restaurée. La clé Twelve Data n'est pas sauvegardée.
+- Chiffrement **AES-256-GCM**, avec une clé dérivée de ton mot de passe (PBKDF2-HMAC-SHA256, 600 000 itérations). Sans le mot de passe, l'archive est illisible, sur iCloud aussi.
+- Avant de restaurer, Vestora met de côté une copie des données actuelles.
+- **Limites :** garde ton mot de passe dans un gestionnaire de mots de passe : sans lui, rien ne peut être récupéré. La clé Twelve Data n'est pas sauvegardée.
 
 ### 🖥️ Barre de menus
 
-Le cours de l'action, la valeur de tes actions ou les deux, dans la barre de menus ; un clic ouvre un panneau avec la valeur détenue et cessible.
+Le cours de l'action, la valeur de tes actions ou les deux ; son menu donne la valeur détenue et cessible.
 
 ## 🧩 Compatibilité
 
@@ -134,23 +138,25 @@ Le cours de l'action, la valeur de tes actions ou les deux, dans la barre de men
 
 ## ⚙️ Premiers pas
 
-1. **Réglages › Données de marché** : choisis l'action suivie (symbole et nom de la société) et colle une clé [Twelve Data](https://twelvedata.com/register) gratuite (800 crédits par jour ; Vestora en consomme environ 200). Sans clé, le taux est le dernier taux BCE et le cours n'est pas lu.
-2. **Lots** : ajoute tes attributions (ou importe ton classeur), puis leur calendrier de vesting.
-3. **Ventes** : enregistre tes ventes passées.
-4. **Revenus du foyer** et **Fiscalité** : renseigne ton foyer pour que les impôts soient justes.
-5. **Réglages › Sauvegarde** : choisis un mot de passe pour activer la sauvegarde quotidienne.
+1. Au premier lancement, **Créer un portefeuille** et choisis un mot de passe (8 caractères au moins), ou importe une sauvegarde `.vestora`.
+2. **Réglages** : choisis l'action suivie (symbole et nom de la société) et colle une clé [Twelve Data](https://twelvedata.com/register) gratuite (800 crédits par jour). Sans clé, le taux est le dernier taux BCE et le cours n'est pas lu.
+3. **Lots** : ajoute tes attributions (ou importe ton classeur), puis leur calendrier de vesting.
+4. **Ventes** : enregistre tes ventes passées.
+5. **Revenus** et **Fiscalité** : renseigne ton foyer pour que les impôts soient justes.
+
+**Tu viens de la version 0.1 ?** Avant de mettre à jour, fais **Réglages › Sauvegarde › Sauvegarder maintenant**. Au premier lancement de la 0.2, choisis cette archive (dans `iCloud Drive/Vestora` ou ton dossier) et saisis son mot de passe : la 0.2 ne lit pas directement l'ancienne base, qui reste intacte sur ton Mac.
 
 ## 🔐 Autorisations
 
 | Autorisation | Pourquoi | Quand |
 |---|---|---|
-| **Trousseau** | La clé Twelve Data et le mot de passe des sauvegardes y sont rangés. | À la première lecture ; après une mise à jour, macOS peut redemander : clique sur **Toujours autoriser**. |
-| **Touch ID** | Verrouillage de l'app (facultatif). | Au lancement et au réveil, si le verrouillage est activé. |
+| **Trousseau** | La clé Twelve Data y est rangée, ainsi que ton mot de passe si tu actives Touch ID. | À la première lecture ; après une mise à jour, macOS peut redemander : clique sur **Toujours autoriser**. |
+| **Touch ID** | Ouverture de l'app (facultatif). | À l'ouverture et après un verrouillage. |
 | **iCloud Drive** | Écriture des sauvegardes dans `iCloud Drive/Vestora`. | À la première sauvegarde. |
 
 ## 🔒 Confidentialité
 
-Vestora ne collecte rien et n'envoie rien sur toi : ni compte, ni statistiques, ni pistage. Tes attributions, ventes et revenus restent sur ton Mac (`~/Library/Application Support/Vestora/Vestora.store`) et, chiffrés, dans tes propres sauvegardes. Les seules requêtes réseau sont :
+Vestora ne collecte rien et n'envoie rien sur toi : ni compte, ni statistiques, ni pistage. Tes attributions, ventes et revenus restent sur ton Mac (chiffrés dans `~/Library/Application Support/io.github.aervorn.vestora/`) et dans tes propres sauvegardes. Les seules requêtes réseau sont :
 
 - le cours de l'action et le taux €/$ (Twelve Data, avec ta clé) ;
 - le taux de référence BCE (Frankfurter) ;
@@ -179,9 +185,17 @@ Aucune de ces requêtes ne contient tes quantités, tes montants ou tes revenus.
 
 ## 🔄 Mettre à jour
 
-Vestora se met à jour toute seule : elle cherche une nouvelle version une fois par jour et propose de l'installer, avec ses notes (ou **Vestora › Rechercher les mises à jour…**). Les mises à jour sont signées, et Vestora refuse tout fichier qui n'a pas été signé par l'auteur. La recherche automatique se désactive dans **Réglages › Mises à jour**. Tes données et tes réglages sont conservés.
+Vestora se met à jour toute seule : elle cherche une nouvelle version une fois par jour et propose de l'installer, avec ses notes (ou **Mises à jour**, en bas de la barre latérale). Les mises à jour sont signées, et Vestora refuse tout fichier qui n'a pas été signé par l'auteur. La recherche automatique se désactive dans **Réglages › Mises à jour**. Tes données et tes réglages sont conservés.
 
 ## 📝 Historique des versions
+
+### 0.2.0
+- **Avant de mettre à jour depuis la 0.1** : fais Réglages › Sauvegarde › Sauvegarder maintenant, puis importe cette archive au premier lancement de la 0.2.
+- Vestora est réécrite avec Tauri, Rust et React, avec une nouvelle interface : barre latérale, barre d'outils et réglages sur trois colonnes.
+- Nouvelle **frise** des vestings, des cessibilités et des ventes, dans les deux sens.
+- Tes données sont désormais chiffrées sur le disque, avec ton mot de passe ou Touch ID.
+- Graphiques avec axes, cartes de ventes de même taille et vue Fiscalité réorganisée.
+- La fenêtre retrouve sa taille et sa position à la réouverture.
 
 ### 0.1.1
 - Première version publique.
@@ -197,32 +211,29 @@ Vestora se met à jour toute seule : elle cherche une nouvelle version une fois 
 
 ## 🛠️ Compiler depuis les sources
 
-Prérequis : Xcode 26 ou plus récent, macOS 26 ou plus récent, et [XcodeGen](https://github.com/yonaskolb/XcodeGen) (le projet Xcode est généré à partir de `project.yml`).
+Prérequis : macOS 26, les outils en ligne de commande d'Xcode, [Rust](https://rustup.rs), [Node.js](https://nodejs.org) et [pnpm](https://pnpm.io).
 
 ```bash
-brew install xcodegen
 git clone https://github.com/Aervorn/MacOS_Vestora.git
 cd MacOS_Vestora
-xcodegen generate
-open Vestora.xcodeproj
+pnpm install
+pnpm tauri dev     # lancer l'app
+cargo test         # lancer les tests
+pnpm tauri build   # fabriquer l'app
 ```
 
-Choisis le schéma **Vestora** et **Mon Mac**, puis **Product › Run** (⌘R). Les tests se lancent avec **Product › Test** (⌘U). Le projet est réglé sur **Sign to Run Locally** : aucun compte développeur Apple n'est nécessaire. Après un `git pull` qui ajoute ou retire des fichiers, relance `xcodegen generate`.
+Aucun compte développeur Apple n'est nécessaire.
 
 ```
-Vestora/
-├── VestoraApp.swift        point d'entrée, base SwiftData, fenêtres et menus
-├── Core/                   calculs sans interface (testés) : fiscalité, simulateur, imports, sauvegarde, formats
-├── Models/                 modèles SwiftData, instantané et restauration des sauvegardes
-├── Services/               marché (Twelve Data, BCE), actualités, sauvegarde, trousseau, verrouillage, mises à jour
-├── Views/                  interface SwiftUI
-└── AppIcon.icon            icône (Icon Composer)
-VestoraTests/               tests (Swift Testing)
+crates/vestora-core/        calculs sans interface (testés) : fiscalité, simulateur, imports, sauvegarde
+src-tauri/                  application Tauri : marché, actualités, fichiers, trousseau, barre de menus
+src/                        interface React
 Design/                     calques de l'icône, fond du DMG et les scripts qui les génèrent
-scripts/make-dmg.sh         fabrique le DMG d'une version et l'appcast Sparkle
+scripts/release.sh          fabrique une version : DMG, mises à jour Tauri et appcast
+swift/                      ancienne version Swift (0.1), conservée pour référence
 ```
 
-Pour fabriquer un DMG comme ceux publiés, `scripts/make-dmg.sh` génère le projet, archive l'app, vérifie sa signature et crée l'image disque. Il faut [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`) et un certificat de signature, dont le nom se règle en haut du script. Il signe aussi le DMG pour Sparkle et réécrit `appcast.xml`, ce qui demande une clé EdDSA dans ton trousseau (`generate_keys`, livré avec Sparkle) dont la partie publique figure dans `project.yml`.
+Pour publier, `scripts/release.sh` demande en plus [create-dmg](https://github.com/create-dmg/create-dmg), un certificat de signature, une clé de mise à jour Tauri et l'outil `sign_update` de Sparkle.
 
 ## 🤝 Contribuer et signaler un problème
 
@@ -230,7 +241,7 @@ Les signalements, les idées et les pull requests sont les bienvenus !
 
 - **Un bug ?** [Ouvre une issue](https://github.com/Aervorn/MacOS_Vestora/issues/new) avec ta version de macOS, ce que tu as fait et ce qui s'est passé. Une capture en **mode masqué** aide beaucoup, sans dévoiler tes chiffres.
 - **Un calcul fiscal qui te semble faux ?** Indique la règle concernée et, si possible, la référence (BOFiP, article du CGI) : c'est le plus utile.
-- **Une pull request ?** Garde-la centrée sur un seul changement, et vérifie que les tests passent (⌘U).
+- **Une pull request ?** Garde-la centrée sur un seul changement, et vérifie que les tests passent (`cargo test`).
 
 ## ⚠️ Avertissement
 
@@ -241,5 +252,3 @@ Vestora n'est affiliée à aucun broker, à aucun émetteur d'actions, ni à Twe
 ## 📄 Licence
 
 Vestora est distribuée sous [licence MIT](LICENSE).
-
-Les mises à jour utilisent [Sparkle](https://sparkle-project.org), distribué sous licence MIT.

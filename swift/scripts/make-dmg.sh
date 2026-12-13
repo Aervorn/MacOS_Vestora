@@ -1,4 +1,6 @@
 #!/bin/bash
+# Archivé avec la version Swift : les versions se publient avec scripts/release.sh, à la racine.
+echo "Script archivé : utilise scripts/release.sh." >&2; exit 1
 #
 # Fabrique dist/Vestora-<version>.dmg, prêt à publier (même procédé que Flux) :
 #   1. génère le projet Xcode (XcodeGen) ;

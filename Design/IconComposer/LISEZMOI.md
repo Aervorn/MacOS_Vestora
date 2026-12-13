@@ -2,7 +2,7 @@
 
 Calques de l'icône de Vestora pour Icon Composer (macOS 26), générés par `make_layers.py`.
 Tous sur le même canevas de 1024 × 1024, à pleine taille : ils se superposent sans réglage.
-L'icône elle-même est `Vestora/AppIcon.icon` (à ouvrir dans Icon Composer pour l'ajuster).
+L'icône elle-même est `swift/Vestora/AppIcon.icon` (à ouvrir dans Icon Composer pour l'ajuster).
 
 | Fichier | Contenu | Dans l'icône |
 |---|---|---|

@@ -7,7 +7,7 @@ final class Grant {
     var uuid: UUID = UUID()
     /// Numéro de l'attribution chez le broker (« Grant ID »).
     /// `originalName` : nom de la propriété dans les versions 0.1.0, pour garder les numéros déjà saisis.
-    @Attribute(originalName: "schwabID") var grantNumber: String = ""
+    var grantNumber: String = ""
     var grantDate: Date = Date()
     /// Nombre total d'actions attribuées.
     var sharesGranted: Decimal = 0

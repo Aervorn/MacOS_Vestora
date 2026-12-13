@@ -300,6 +300,7 @@ export const api = {
   importArchive: (path: string, password: string, touchId: boolean) =>
     invoke<View>("import_archive", { path, password, touchId }),
   unlock: (password: string, touchId: boolean) => invoke<View>("unlock", { password, touchId }),
+  createPortfolio: (password: string, touchId: boolean) => invoke<View>("create_portfolio", { password, touchId }),
   unlockTouchId: () => invoke<View>("unlock_touch_id"),
   registers: () => invoke<Registers>("registers"),
   edit: (change: Change) => invoke<Edited>("edit", { change }),
