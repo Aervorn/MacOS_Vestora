@@ -1,5 +1,6 @@
 [workspace]
-members = ["crates/vestora-core"]
+members = ["crates/vestora-core", "src-tauri"]
+default-members = ["crates/vestora-core"]
 resolver = "2"
 
 [workspace.package]
@@ -8,7 +9,7 @@ edition = "2021"
 license = "MIT"
 
 [workspace.dependencies]
-chrono = { version = "0.4", default-features = false, features = ["std"] }
-rust_decimal = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+rust_decimal = { version = "1", features = ["serde"] }
 rust_decimal_macros = "1"
 uuid = { version = "1", features = ["serde", "v4"] }

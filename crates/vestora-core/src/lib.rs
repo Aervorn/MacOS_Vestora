@@ -3,12 +3,16 @@
 
 pub mod amount;
 pub mod backup;
+pub mod dashboard;
 pub mod declaration;
+pub mod demo;
 pub mod household;
+pub mod market;
 pub mod positions;
 pub mod rules;
 pub mod simulator;
 pub mod splits;
+pub mod status;
 pub mod tax_engine;
 pub mod tax_year;
 pub mod vesting;

@@ -1,0 +1,37 @@
+/* Variables de l'interface, reprises des autres apps (Nuvora, Glypho). Clair ou sombre selon macOS. */
+:root {
+  color-scheme: light dark;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --text-xs: 10.5px;
+  --text-s: 11.5px;
+  --text-m: 13px;
+  --text-l: 15px;
+  --label-tracking: 0.08em;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --sidebar-width: 220px;
+  --timeline-width: 320px;
+  --titlebar-height: 52px;
+  --accent: AccentColor;
+  --on-accent: #ffffff;
+  --bg: light-dark(#f7f6f3, #1a1a19);
+  --bg-sidebar: light-dark(#efeeea, #151514);
+  --bg-elevated: light-dark(#ffffff, #252523);
+  --text: light-dark(#1f1f1d, #ecebe8);
+  --text-secondary: light-dark(#6b6a65, #a09f9a);
+  --text-tertiary: light-dark(#9c9b95, #6d6c68);
+  --separator: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  --hover: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
+  --selected: light-dark(#ffffff, #2a2a28);
+  --card: light-dark(#ffffff, #232321);
+  --shadow-segment: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3));
+
+  /* Statuts des actions */
+  --sold: light-dark(#1f6fd6, #4d9bff);
+  --owned: light-dark(#0f8b8d, #5fd4d4);
+  --sellable: light-dark(#2a9449, #4cc36d);
+  --holding: light-dark(#a35f00, #f5a524);
+  --upcoming: light-dark(#8a8983, #8a8983);
+  --danger: light-dark(#d70015, #ff6961);
+}
