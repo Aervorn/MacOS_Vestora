@@ -16,6 +16,7 @@ fn market(price: Decimal) -> Market {
         quote: Some(Quote {
             price,
             previous_close: None,
+            market_open: None,
         }),
         eur_per_usd: Some(dec!(0.9)),
         history: Vec::new(),

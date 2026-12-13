@@ -18,7 +18,7 @@ fn with_payload<T>(
     state: &App,
     read: impl FnOnce(&BackupPayload) -> Result<T, String>,
 ) -> Result<T, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     read(&guard.as_ref().ok_or(CLOSED)?.payload)
 }
 
@@ -76,7 +76,7 @@ pub fn import_prices(
 pub fn load_references(state: State<'_, App>) -> Result<Vec<String>, String> {
     // Le verrou n'est pas gardé pendant les appels réseau.
     let (symbol, dates, demo) = {
-        let guard = state.0.lock().expect("session");
+        let guard = state.session.lock().expect("session");
         let session = guard.as_ref().ok_or(CLOSED)?;
         (
             dashboard::symbol(&session.payload),
@@ -120,14 +120,14 @@ pub fn load_references(state: State<'_, App>) -> Result<Vec<String>, String> {
             (_, None) => notes.push("Cours non vérifiés : aucune action suivie.".into()),
         }
     }
-    let mut guard = state.0.lock().expect("session");
+    let mut guard = state.session.lock().expect("session");
     guard.as_mut().ok_or(CLOSED)?.references = Some((prices, rates));
     Ok(notes)
 }
 
 #[tauri::command(async)]
 pub fn verification(state: State<'_, App>, options: Options) -> Result<Verification, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     let session = guard.as_ref().ok_or(CLOSED)?;
     let (prices, rates) = session.references.clone().unwrap_or_default();
     Ok(check::build(
@@ -148,7 +148,7 @@ pub fn replace_references(
     scope: Scope,
 ) -> Result<Imported<usize>, String> {
     let (prices, rates) = {
-        let guard = state.0.lock().expect("session");
+        let guard = state.session.lock().expect("session");
         let session = guard.as_ref().ok_or(CLOSED)?;
         session.references.clone().unwrap_or_default()
     };

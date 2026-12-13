@@ -14,7 +14,7 @@ fn with_session<T>(
     state: &App,
     read: impl FnOnce(&Session) -> Result<T, String>,
 ) -> Result<T, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     read(guard.as_ref().ok_or(CLOSED)?)
 }
 

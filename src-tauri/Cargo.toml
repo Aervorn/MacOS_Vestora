@@ -18,8 +18,10 @@ rust_decimal.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid.workspace = true
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-dialog = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
 # Cours et taux : TLS en Rust, sans OpenSSL
 ureq = "2"
 vestora-core = { path = "../crates/vestora-core" }
@@ -30,7 +32,7 @@ keyring = { version = "3", features = ["apple-native"] }
 block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSError", "NSNotification", "NSString", "NSDistributedNotificationCenter", "NSOperation", "NSArray", "NSGeometry", "NSURL"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSError", "NSNotification", "NSString", "NSDistributedNotificationCenter", "NSFileManager", "NSOperation", "NSArray", "NSGeometry", "NSURL"] }
 objc2-pdf-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "PDFDocument", "PDFPage", "PDFSelection"] }
 objc2-local-authentication = { version = "0.3", default-features = false, features = ["std", "block2", "LAContext"] }
 

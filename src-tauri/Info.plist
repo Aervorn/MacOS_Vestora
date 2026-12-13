@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Fusionné par Tauri avec l'Info.plist généré. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+	</array>
+	<!-- Clé publique Sparkle de la version Swift : elle lui permet d'accepter le DMG de la version Tauri
+	     comme mise à jour. Ensuite, les mises à jour passent par le plugin updater de Tauri. -->
+	<key>SUPublicEDKey</key>
+	<string>eZCHe74IeZ8DBTAY+tVftTLA2+kKJT3xD5e/QmhV2sE=</string>
+</dict>
+</plist>

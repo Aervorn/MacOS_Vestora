@@ -44,6 +44,16 @@ pub struct Dashboard {
     pub warnings: Vec<String>,
 }
 
+impl Dashboard {
+    pub fn owned_value(&self) -> Option<Decimal> {
+        self.figures.owned_eur.as_ref()?.parse().ok()
+    }
+
+    pub fn sellable_value(&self) -> Option<Decimal> {
+        self.figures.sellable_eur.as_ref()?.parse().ok()
+    }
+}
+
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Figures {

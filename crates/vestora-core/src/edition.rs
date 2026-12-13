@@ -4,8 +4,8 @@
 use crate::amount::round;
 use crate::backup::json::{AppleDate, Base64, ExactDecimal};
 use crate::backup::payload::{
-    BackupPayload, GrantRecord, LotRecord, SaleLineRecord, SaleRecord, TaxParametersRecord,
-    TaxProfileRecord,
+    BackupPayload, CorporateActionRecord, GrantRecord, LotRecord, SaleLineRecord, SaleRecord,
+    SettingValue, TaxParametersRecord, TaxProfileRecord,
 };
 use crate::backup::portfolio::{self, Portfolio};
 use crate::backup::rules_json;
@@ -32,6 +32,21 @@ const MANUAL: &str = "manual";
     rename_all_fields = "camelCase"
 )]
 pub enum Change {
+    /// Réglage conservé dans la sauvegarde (action suivie, barre des menus, actualités…).
+    SetSetting {
+        key: String,
+        value: SettingValue,
+    },
+    /// `id` vide : nouveau split. `ratio` : actions nouvelles pour une ancienne.
+    SaveSplit {
+        id: Option<Uuid>,
+        date: NaiveDate,
+        ratio: Decimal,
+        note: String,
+    },
+    DeleteSplit {
+        id: Uuid,
+    },
     /// `id` vide : nouvelle attribution.
     SaveGrant {
         id: Option<Uuid>,
@@ -199,6 +214,57 @@ pub fn apply<Tz: TimeZone>(
     zone: &Tz,
 ) -> Result<(), String> {
     match change {
+        Change::SetSetting { key, value } => {
+            let value = match (key.as_str(), value) {
+                ("stock.symbol", SettingValue::String(s)) => {
+                    SettingValue::String(s.trim().to_uppercase())
+                }
+                ("stock.name", SettingValue::String(s)) => {
+                    SettingValue::String(s.trim().to_string())
+                }
+                ("menubar.content", SettingValue::String(s))
+                    if ["price", "value", "both"].contains(&s.as_str()) =>
+                {
+                    SettingValue::String(s)
+                }
+                ("menubar.visible", value @ SettingValue::Bool(_)) => value,
+                ("news.maxAgeDays", SettingValue::Int(n)) if n >= 0 => SettingValue::Int(n),
+                ("market.refreshMinutes", SettingValue::Int(n)) if n > 0 => SettingValue::Int(n),
+                _ => return Err("Réglage inconnu.".into()),
+            };
+            payload.settings.insert(key, value);
+        }
+        Change::SaveSplit {
+            id,
+            date,
+            ratio,
+            note,
+        } => {
+            if ratio <= dec!(0) || ratio == dec!(1) {
+                return Err("Indique le nombre d'actions nouvelles pour une ancienne.".into());
+            }
+            match id {
+                Some(id) => {
+                    let action = payload
+                        .corporate_actions
+                        .iter_mut()
+                        .find(|a| a.uuid == id)
+                        .ok_or(UNKNOWN)?;
+                    action.date = date_for(Some(action.date), date, zone);
+                    action.ratio = ExactDecimal(ratio);
+                    action.note = note;
+                }
+                None => payload.corporate_actions.push(CorporateActionRecord {
+                    uuid: Uuid::new_v4(),
+                    date: date_for(None, date, zone),
+                    ratio: ExactDecimal(ratio),
+                    note,
+                }),
+            }
+        }
+        Change::DeleteSplit { id } => {
+            payload.corporate_actions.retain(|a| a.uuid != id);
+        }
         Change::SaveGrant {
             id,
             date,

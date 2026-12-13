@@ -182,7 +182,12 @@ export interface Candidate {
   missingData: boolean;
 }
 
+export type SettingValue = { bool: boolean } | { int: number } | { string: string };
+
 export type Change =
+  | { kind: "setSetting"; key: string; value: SettingValue }
+  | { kind: "saveSplit"; id: string | null; date: string; ratio: string; note: string }
+  | { kind: "deleteSplit"; id: string }
   | { kind: "saveGrant"; id: string | null; date: string; number: string; shares: string; note: string }
   | { kind: "deleteGrant"; id: string }
   | { kind: "saveLot"; grantId: string; id: string | null; date: string; quantity: string; fmvUsd: string | null; eurPerUsd: string | null }
@@ -304,6 +309,15 @@ export const api = {
   refresh: () => invoke<View>("refresh"),
   saveApiKey: (key: string) => invoke<void>("save_api_key", { key }),
   close: () => invoke<void>("close_session"),
+  frise: () => invoke<FriseData | null>("frise_screen"),
+  preferences: () => invoke<Preferences>("preferences"),
+  news: (force: boolean) => invoke<NewsData>("news", { force }),
+  setMasked: (masked: boolean) => invoke<void>("set_masked", { masked }),
+  open: (target: string) => invoke<void>("open_external", { target }),
+  backupState: () => invoke<BackupState>("backup_state"),
+  setBackup: (auto: boolean) => invoke<void>("set_backup", { auto }),
+  setBackupFolder: (path: string | null) => invoke<void>("set_backup_folder", { path }),
+  backupNow: () => invoke<void>("backup_now"),
 };
 
 /* Revenus du foyer et fiscalité. */
@@ -451,3 +465,64 @@ export const taxApi = {
   readNotice: (path: string, year: number) => invoke<{ year: number; notice: Notice }>("read_notice", { path, year }),
   officialBareme: () => invoke<{ year: number; brackets: Rules["brackets"] }>("official_bareme"),
 };
+
+/* Frise, actualités, réglages et sauvegarde. */
+
+export type DotState = "sold" | "sellable" | "holding" | "upcoming";
+
+interface Amount {
+  shares: string;
+  value: string | null;
+}
+
+export interface FriseData {
+  start: string;
+  months: number;
+  current: number;
+  years: [number, number][];
+  lanes: {
+    number: string;
+    granted: string;
+    from: number;
+    to: number;
+    lots: { date: string; at: number; shares: string; large: boolean; sellableFrom: string }[];
+  }[];
+  sales: { date: string; at: number; shares: string }[];
+  states: { date: string; sellable: Amount; holding: Amount; upcoming: Amount; lots: DotState[][] }[];
+}
+
+export interface NewsItem {
+  title: string;
+  link: string;
+  source: string;
+  date: number | null;
+  summary: string;
+  language: "FR" | "EN";
+  paywalled: boolean;
+}
+
+export interface NewsData {
+  symbol: string;
+  updatedAt: number | null;
+  items: NewsItem[];
+  errors: string[];
+}
+
+export interface Preferences {
+  symbol: string;
+  name: string;
+  menubarVisible: boolean;
+  menubarContent: string;
+  newsMaxAgeDays: number;
+  refreshMinutes: number;
+  splits: { id: string; date: string; ratio: string; note: string }[];
+}
+
+export interface BackupState {
+  auto: boolean;
+  icloud: boolean;
+  folder: string;
+  lastAt: string | null;
+  archives: { path: string; at: string }[];
+  dataFolder: string;
+}

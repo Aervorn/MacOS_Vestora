@@ -1,30 +1,33 @@
 //! Commandes de l'application. Le fichier de données est une sauvegarde chiffrée, réécrite à chaque
 //! modification ; son mot de passe est saisi au lancement, ou relu du trousseau après Touch ID.
 
+mod backups;
 mod imports;
 #[cfg(target_os = "macos")]
 mod mac;
 mod market;
+mod menubar;
+mod news;
 #[cfg(target_os = "macos")]
 mod pdf;
 mod store;
 mod taxes;
 
-use chrono::{Local, NaiveDate};
+use chrono::{Local, NaiveDate, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
-#[cfg(target_os = "macos")]
-use tauri::Emitter;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use uuid::Uuid;
 use vestora_core::atelier::{self, Settings, Workshop};
 use vestora_core::backup::{self, payload::BackupPayload};
 use vestora_core::dashboard::{self, Dashboard, Market};
 use vestora_core::edition::{self, Change};
+use vestora_core::frise::{self, Frise};
 use vestora_core::registers::{self, Candidate, Registers};
+use vestora_core::settings::{self, Preferences};
 use vestora_core::verification::{Prices, Rates};
 use vestora_core::{demo, market::PricePoint, market::Quote};
 
@@ -45,12 +48,53 @@ struct Session {
     references: Option<(Prices, Rates)>,
     /// Vide en démonstration : rien n'est alors écrit.
     password: Option<String>,
+    news: Option<news::News>,
+}
+
+/// Ce que la barre des menus affiche, gardé même verrouillé (sauf tes montants).
+#[derive(Clone)]
+struct Last {
+    symbol: Option<String>,
+    price: Option<Decimal>,
+    ratio: Option<Decimal>,
+    owned: Option<Decimal>,
+    sellable: Option<Decimal>,
+    locked: bool,
+    masked: bool,
+    visible: bool,
+    content: String,
+    /// Dernière tentative de lecture des cours, et séance ouverte à ce moment.
+    read_at: i64,
+    market_open: Option<bool>,
+    refresh_minutes: i64,
+}
+
+impl Default for Last {
+    fn default() -> Self {
+        Last {
+            symbol: None,
+            price: None,
+            ratio: None,
+            owned: None,
+            sellable: None,
+            locked: true,
+            masked: true,
+            visible: true,
+            content: "price".into(),
+            read_at: 0,
+            market_open: None,
+            refresh_minutes: 5,
+        }
+    }
 }
 
 const CLOSED: &str = "Vestora est verrouillée.";
 
 #[derive(Default)]
-struct App(Mutex<Option<Session>>);
+struct App {
+    session: Mutex<Option<Session>>,
+    last: Mutex<Last>,
+}
 
 impl Session {
     fn market(&self) -> Market {
@@ -73,7 +117,7 @@ struct Status {
     touch_id: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct View {
     dashboard: Dashboard,
@@ -100,14 +144,59 @@ fn view(session: &Session, errors: Vec<String>) -> Result<View, String> {
     })
 }
 
-/// Ouvre une sauvegarde et en fait la session en cours.
-fn load(app: &AppHandle, state: &App, data: &[u8], password: &str) -> Result<View, String> {
-    let payload = backup::open(data, password).map_err(|e| e.to_string())?;
-    let cache: Cache = data_file(app, "marche.json")
+fn read_cache(app: &AppHandle) -> Cache {
+    data_file(app, "marche.json")
         .ok()
         .and_then(|path| std::fs::read(path).ok())
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+/// Reporte la session ouverte dans la barre des menus.
+fn remember_last(app: &AppHandle, session: &Session) {
+    let preferences = settings::read(&session.payload, &Local);
+    let state = app.state::<App>();
+    {
+        let mut last = state.last.lock().expect("barre");
+        let dashboard = dashboard::build(
+            &session.payload,
+            &session.market(),
+            &Local,
+            Local::now().date_naive(),
+        )
+        .ok();
+        let quote = session.market.quote.as_ref();
+        last.symbol = dashboard::symbol(&session.payload);
+        last.price = quote.map(|q| q.price);
+        last.ratio = quote.and_then(Quote::change_ratio);
+        last.market_open = quote.and_then(|q| q.market_open);
+        last.owned = dashboard.as_ref().and_then(|d| d.owned_value());
+        last.sellable = dashboard.as_ref().and_then(|d| d.sellable_value());
+        last.locked = false;
+        last.visible = preferences.menubar_visible;
+        last.content = preferences.menubar_content;
+        last.refresh_minutes = preferences.refresh_minutes;
+    }
+    menubar::update(app);
+}
+
+/// Oublie les montants, garde le cours.
+fn forget_last(app: &AppHandle) {
+    let state = app.state::<App>();
+    {
+        let mut last = state.last.lock().expect("barre");
+        last.locked = true;
+        last.masked = true;
+        last.owned = None;
+        last.sellable = None;
+    }
+    menubar::update(app);
+}
+
+/// Ouvre une sauvegarde et en fait la session en cours.
+fn load(app: &AppHandle, state: &App, data: &[u8], password: &str) -> Result<View, String> {
+    let payload = backup::open(data, password).map_err(|e| e.to_string())?;
+    let cache = read_cache(app);
     // Le cache d'une autre action n'a pas de sens : seul le taux de change est repris.
     let market = if cache.symbol == dashboard::symbol(&payload) {
         cache
@@ -122,9 +211,11 @@ fn load(app: &AppHandle, state: &App, data: &[u8], password: &str) -> Result<Vie
         market,
         references: None,
         password: Some(password.to_string()),
+        news: None,
     };
     let result = view(&session, Vec::new())?;
-    *state.0.lock().expect("session") = Some(session);
+    remember_last(app, &session);
+    *state.session.lock().expect("session") = Some(session);
     Ok(result)
 }
 
@@ -221,7 +312,7 @@ fn registers_of(session: &Session) -> Registers {
 
 #[tauri::command(async)]
 fn registers(state: State<'_, App>) -> Result<Registers, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     Ok(registers_of(guard.as_ref().ok_or(CLOSED)?))
 }
 
@@ -231,14 +322,24 @@ fn mutate<T>(
     state: &App,
     change: impl FnOnce(&mut BackupPayload) -> Result<T, String>,
 ) -> Result<(T, Edited), String> {
-    let mut guard = state.0.lock().expect("session");
+    let mut guard = state.session.lock().expect("session");
     let session = guard.as_mut().ok_or(CLOSED)?;
     let mut payload = session.payload.clone();
     let result = change(&mut payload)?;
     if let Some(password) = &session.password {
         store::save(&data_file(app, store::DATA)?, &mut payload, password)?;
     }
+    // Une autre action : son cours et son historique ne sont plus ceux affichés.
+    if dashboard::symbol(&session.payload) != dashboard::symbol(&payload) {
+        session.market = Cache {
+            eur_per_usd: session.market.eur_per_usd,
+            ..Cache::default()
+        };
+        session.news = None;
+        app.state::<App>().last.lock().expect("barre").read_at = 0;
+    }
     session.payload = payload;
+    remember_last(app, session);
     let edited = Edited {
         view: view(session, Vec::new())?,
         registers: registers_of(session),
@@ -260,7 +361,7 @@ fn candidates(
     date: NaiveDate,
     editing: Option<Uuid>,
 ) -> Result<Vec<Candidate>, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     let session = guard.as_ref().ok_or(CLOSED)?;
     Ok(registers::candidates(
         &session.payload,
@@ -277,7 +378,7 @@ fn allocate(
     date: NaiveDate,
     editing: Option<Uuid>,
 ) -> Result<HashMap<Uuid, String>, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     let session = guard.as_ref().ok_or(CLOSED)?;
     Ok(registers::allocate(
         &session.payload,
@@ -292,7 +393,7 @@ fn allocate(
 fn ecb_rate(state: State<'_, App>, date: NaiveDate) -> Result<Decimal, String> {
     // La démonstration ne touche pas au réseau.
     let demo = state
-        .0
+        .session
         .lock()
         .expect("session")
         .as_ref()
@@ -306,7 +407,7 @@ fn ecb_rate(state: State<'_, App>, date: NaiveDate) -> Result<Decimal, String> {
 /// Sauvegarde chiffrée avec le même mot de passe, restaurable dans l'app Swift.
 #[tauri::command(async)]
 fn export_archive(app: AppHandle, state: State<'_, App>, path: String) -> Result<(), String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     let session = guard.as_ref().ok_or(CLOSED)?;
     if session.password.is_none() {
         return Err("La démonstration ne s'exporte pas.".into());
@@ -317,7 +418,7 @@ fn export_archive(app: AppHandle, state: State<'_, App>, path: String) -> Result
 
 /// Portefeuille fictif, avec des cours d'exemple : ni réseau, ni trousseau, ni écriture.
 #[tauri::command(async)]
-fn open_demo(state: State<'_, App>) -> Result<View, String> {
+fn open_demo(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
     let today = Local::now().date_naive();
     let session = Session {
         payload: demo::payload(today),
@@ -325,6 +426,7 @@ fn open_demo(state: State<'_, App>) -> Result<View, String> {
             quote: Some(Quote {
                 price: Decimal::new(34954, 2),
                 previous_close: Some(Decimal::new(33192, 2)),
+                market_open: None,
             }),
             eur_per_usd: Some(Decimal::new(8904, 4)),
             history: demo::history(today),
@@ -332,17 +434,20 @@ fn open_demo(state: State<'_, App>) -> Result<View, String> {
         },
         references: None,
         password: None,
+        news: None,
     };
     let result = view(&session, Vec::new())?;
-    *state.0.lock().expect("session") = Some(session);
+    remember_last(&app, &session);
+    *state.session.lock().expect("session") = Some(session);
     Ok(result)
 }
 
 #[tauri::command(async)]
 fn refresh(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
+    app.state::<App>().last.lock().expect("barre").read_at = Utc::now().timestamp();
     // Le verrou n'est pas gardé pendant les appels réseau.
     let (symbol, mut cache) = {
-        let guard = state.0.lock().expect("session");
+        let guard = state.session.lock().expect("session");
         let session = guard.as_ref().ok_or(CLOSED)?;
         if session.password.is_none() {
             return view(session, Vec::new());
@@ -390,18 +495,19 @@ fn refresh(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
         // Le cache n'est qu'un confort : un échec d'écriture est sans conséquence.
         let _ = std::fs::write(path, bytes);
     }
-    let mut guard = state.0.lock().expect("session");
+    let mut guard = state.session.lock().expect("session");
     let session = guard.as_mut().ok_or(CLOSED)?;
     if session.password.is_some() {
         session.market = cache;
     }
+    remember_last(&app, session);
     view(session, errors)
 }
 
 /// Vide tant que le cours ou le taux de change manque.
 #[tauri::command(async)]
 fn workshop(state: State<'_, App>, settings: Settings) -> Result<Option<Workshop>, String> {
-    let guard = state.0.lock().expect("session");
+    let guard = state.session.lock().expect("session");
     let session = guard.as_ref().ok_or(CLOSED)?;
     atelier::build(
         &session.payload,
@@ -418,35 +524,147 @@ fn save_api_key(key: String) -> Result<(), String> {
     market::save_api_key(&key)
 }
 
+#[tauri::command(async)]
+fn frise_screen(state: State<'_, App>) -> Result<Option<Frise>, String> {
+    let guard = state.session.lock().expect("session");
+    let session = guard.as_ref().ok_or(CLOSED)?;
+    let share_eur = match (&session.market.quote, session.market.eur_per_usd) {
+        (Some(quote), Some(rate)) => Some(quote.price * rate),
+        _ => None,
+    };
+    Ok(frise::build(
+        &session.payload,
+        share_eur,
+        &Local,
+        Local::now().date_naive(),
+    ))
+}
+
+#[tauri::command(async)]
+fn preferences(state: State<'_, App>) -> Result<Preferences, String> {
+    let guard = state.session.lock().expect("session");
+    let session = guard.as_ref().ok_or(CLOSED)?;
+    Ok(settings::read(&session.payload, &Local))
+}
+
+/// Les montants masqués le sont aussi dans la barre des menus.
 #[tauri::command]
-fn close_session(state: State<'_, App>) {
-    *state.0.lock().expect("session") = None;
+fn set_masked(app: AppHandle, masked: bool) {
+    app.state::<App>().last.lock().expect("barre").masked = masked;
+    menubar::update(&app);
+}
+
+/// Ouvre une page web, ou un dossier existant dans le Finder.
+#[tauri::command(async)]
+fn open_external(target: String) -> Result<(), String> {
+    let web = target.starts_with("https://") || target.starts_with("http://");
+    if !web && !std::path::Path::new(&target).is_dir() {
+        return Err("Adresse non ouverte.".into());
+    }
+    std::process::Command::new("open")
+        .arg(&target)
+        .spawn()
+        .map(|_| ())
+        .map_err(|_| "Impossible d'ouvrir.".into())
+}
+
+#[tauri::command]
+fn close_session(app: AppHandle, state: State<'_, App>) {
+    *state.session.lock().expect("session") = None;
+    forget_last(&app);
 }
 
 /// Verrouille à la mise en veille : la session (et la démonstration) est oubliée.
 #[cfg(target_os = "macos")]
 fn lock(app: &AppHandle) {
     let state = app.state::<App>();
-    let mut guard = state.0.lock().expect("session");
-    if guard.as_ref().is_some_and(|s| s.password.is_some()) {
+    {
+        let mut guard = state.session.lock().expect("session");
+        if !guard.as_ref().is_some_and(|s| s.password.is_some()) {
+            return;
+        }
         *guard = None;
-        let _ = app.emit("locked", ());
+    }
+    forget_last(app);
+    let _ = app.emit("locked", ());
+}
+
+/// Actualise les cours même fenêtre fermée, et fait la sauvegarde du jour.
+fn background(app: AppHandle) {
+    loop {
+        let state = app.state::<App>();
+        let (due, locked, symbol) = {
+            let last = state.last.lock().expect("barre");
+            // Toutes les heures hors séance.
+            let minutes = if last.market_open == Some(false) {
+                60
+            } else {
+                last.refresh_minutes
+            };
+            let due = Utc::now().timestamp() - last.read_at >= minutes * 60;
+            (due, last.locked, last.symbol.clone())
+        };
+        if due {
+            if !locked {
+                if let Ok(view) = refresh(app.clone(), app.state::<App>()) {
+                    if !view.demo {
+                        let _ = app.emit("market", view);
+                    }
+                }
+            } else if let (Some(symbol), Some(key)) = (symbol, market::api_key()) {
+                state.last.lock().expect("barre").read_at = Utc::now().timestamp();
+                if let Ok(quote) = market::quote(&symbol, &key) {
+                    let mut last = state.last.lock().expect("barre");
+                    last.price = Some(quote.price);
+                    last.ratio = quote.change_ratio();
+                    last.market_open = quote.market_open;
+                    drop(last);
+                    menubar::update(&app);
+                }
+            }
+        }
+        if !locked {
+            backups::if_due(&app);
+        }
+        std::thread::sleep(std::time::Duration::from_secs(30));
     }
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(App::default())
         .setup(|app| {
+            let handle = app.handle().clone();
+            // Avant tout déverrouillage, la barre des menus montre le dernier cours lu.
+            let cache = read_cache(&handle);
+            {
+                let state = app.state::<App>();
+                let mut last = state.last.lock().expect("barre");
+                last.price = cache.quote.as_ref().map(|q| q.price);
+                last.ratio = cache.quote.as_ref().and_then(Quote::change_ratio);
+                last.symbol = cache.symbol;
+            }
+            menubar::update(&handle);
             #[cfg(target_os = "macos")]
             {
-                let handle = app.handle().clone();
+                let handle = handle.clone();
                 mac::on_sleep_or_screen_lock(move || lock(&handle));
             }
-            #[cfg(not(target_os = "macos"))]
-            let _ = app;
+            std::thread::spawn(move || background(handle));
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            // Avec l'icône dans la barre des menus, fermer la fenêtre ne quitte pas l'app.
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                let state = window.state::<App>();
+                if state.last.lock().expect("barre").visible {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
         })
         .invoke_handler(tauri::generate_handler![
             taxes::income_screen,
@@ -475,8 +693,25 @@ pub fn run() {
             refresh,
             workshop,
             save_api_key,
-            close_session
+            close_session,
+            frise_screen,
+            preferences,
+            set_masked,
+            open_external,
+            news::news,
+            backups::backup_state,
+            backups::set_backup,
+            backups::set_backup_folder,
+            backups::backup_now
         ])
-        .run(tauri::generate_context!())
-        .expect("lancement de Vestora impossible");
+        .build(tauri::generate_context!())
+        .expect("démarrage de Vestora");
+    app.run(|app, event| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = event {
+            menubar::show_window(app);
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = (app, event);
+    });
 }

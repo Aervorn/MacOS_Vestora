@@ -5,7 +5,8 @@ use objc2::rc::Retained;
 use objc2::runtime::Bool;
 use objc2_app_kit::{NSWorkspace, NSWorkspaceWillSleepNotification};
 use objc2_foundation::{
-    NSDistributedNotificationCenter, NSError, NSNotification, NSNotificationCenter, NSString,
+    NSDistributedNotificationCenter, NSError, NSFileManager, NSNotification, NSNotificationCenter,
+    NSString, NSURL,
 };
 use objc2_local_authentication::{LAContext, LAPolicy};
 use std::ptr::NonNull;
@@ -53,4 +54,10 @@ pub fn on_sleep_or_screen_lock(lock: impl Fn() + Clone + 'static) {
         &NSString::from_str("com.apple.screenIsLocked"),
         Box::new(lock),
     );
+}
+
+/// Met un fichier à la corbeille. Sans effet en cas d'échec.
+pub fn trash(path: &std::path::Path) {
+    let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+    let _ = NSFileManager::defaultManager().trashItemAtURL_resultingItemURL_error(&url, None);
 }

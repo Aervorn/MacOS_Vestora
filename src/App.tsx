@@ -12,18 +12,35 @@ import Lots from "./components/Lots";
 import Sales from "./components/Sales";
 import Tax from "./components/Tax";
 import Income from "./components/Income";
-
-const REFRESH_MINUTES = 5;
+import Frise from "./components/Frise";
+import News from "./components/News";
+import Settings from "./components/Settings";
+import { watchUpdates } from "./updater";
 
 export default function App() {
   const [view, setView] = useState<View | null>(null);
-  const [masked, setMasked] = useState(false);
+  /* Masqués au lancement et après chaque verrouillage. */
+  const [masked, setMasked] = useState(true);
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [refreshing, setRefreshing] = useState(false);
   const [registers, setRegisters] = useState<Registers | null>(null);
   /* Touch ID n'est proposé de lui-même qu'au lancement, pas après un verrouillage. */
   const [launched, setLaunched] = useState(false);
   const format = useMemo(() => formatter(masked), [masked]);
+  const [newsMaxAge, setNewsMaxAge] = useState(30);
+
+  useEffect(() => void api.setMasked(masked), [masked]);
+  useEffect(() => watchUpdates(), []);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.metaKey && e.shiftKey && e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        setMasked((m) => !m);
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -41,9 +58,17 @@ export default function App() {
   useEffect(() => {
     if (!open || demo) return;
     void refresh();
-    const timer = setInterval(() => void refresh(), REFRESH_MINUTES * 60_000);
-    return () => clearInterval(timer);
   }, [open, demo, refresh]);
+
+  // Les lectures suivantes sont faites par Rust, même fenêtre fermée.
+  useEffect(() => {
+    const listening = listen<View>("market", (event) => setView((current) => current && event.payload));
+    return () => void listening.then((stop) => stop());
+  }, []);
+
+  useEffect(() => {
+    if (open && screen === "news") api.preferences().then((p) => setNewsMaxAge(p.newsMaxAgeDays)).catch(() => undefined);
+  }, [open, screen]);
 
   const forget = useCallback(() => {
     setView(null);
@@ -73,7 +98,7 @@ export default function App() {
   }, []);
 
   if (!view) {
-    return <Welcome auto={!launched} onOpen={(next) => { setLaunched(true); setView(next); }} />;
+    return <Welcome auto={!launched} onOpen={(next) => { setLaunched(true); setView(next); if (next.demo) setMasked(false); }} />;
   }
 
   const close = () => {
@@ -117,6 +142,18 @@ export default function App() {
           />
           <Timeline data={view.dashboard} format={format} />
         </>
+      ) : screen === "frise" ? (
+        <Frise data={view.dashboard} format={format} masked={masked} onMask={() => setMasked(!masked)} onSimulate={() => setScreen("simulator")} />
+      ) : screen === "news" ? (
+        <News
+          maxAge={newsMaxAge}
+          onMaxAge={(days) => {
+            setNewsMaxAge(days);
+            void api.edit({ kind: "setSetting", key: "news.maxAgeDays", value: { int: days } }).then(edited);
+          }}
+        />
+      ) : screen === "settings" ? (
+        <Settings view={view} onEdited={edited} onView={(next) => { setRegisters(null); setView(next); }} />
       ) : screen === "tax" ? (
         <Tax {...screenProps} />
       ) : screen === "income" ? (

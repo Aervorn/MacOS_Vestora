@@ -20,6 +20,9 @@ pub enum MarketError {
 pub struct Quote {
     pub price: Decimal,
     pub previous_close: Option<Decimal>,
+    /// D'après la source, au moment de la lecture.
+    #[serde(default)]
+    pub market_open: Option<bool>,
 }
 
 impl Quote {
@@ -52,6 +55,7 @@ pub fn twelve_data_quote(data: &[u8]) -> Result<Quote, MarketError> {
         message: Option<String>,
         close: Option<String>,
         previous_close: Option<String>,
+        is_market_open: Option<bool>,
     }
     let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
     api_error(r.status.as_deref(), r.message)?;
@@ -64,6 +68,7 @@ pub fn twelve_data_quote(data: &[u8]) -> Result<Quote, MarketError> {
     Ok(Quote {
         price,
         previous_close,
+        market_open: r.is_market_open,
     })
 }
 

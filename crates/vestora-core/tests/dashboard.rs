@@ -72,6 +72,7 @@ fn tableau_de_la_demonstration() {
         quote: Some(Quote {
             price: dec!(300),
             previous_close: Some(dec!(250)),
+            market_open: None,
         }),
         eur_per_usd: Some(dec!(0.8)),
         history: Vec::new(),
