@@ -73,7 +73,53 @@ export interface View {
   errors: string[];
 }
 
+export type LotOrder = "old" | "high" | "low" | "manual";
+
+/* Les nombres saisis partent en texte : Rust les lit sans passer par un flottant. */
+export interface WorkshopSettings {
+  saleDate: string | null;
+  quantity: number | null;
+  targetNet: string | null;
+  priceUsd: string | null;
+  eurPerUsd: string | null;
+  feesUsd: string | null;
+  otherFeesEur: string | null;
+  repatriationRate: string | null;
+  order: LotOrder;
+  manual: Record<string, string>;
+}
+
+export interface Workshop {
+  date: string;
+  year: number;
+  available: number;
+  quantity: string;
+  priceUsd: string;
+  marketPriceUsd: string | null;
+  eurPerUsd: string;
+  marketEurPerUsd: string | null;
+  gross: string;
+  fees: string;
+  incomeTax: string;
+  socialCharges: string;
+  highIncome: string;
+  tax: string;
+  net: string;
+  fxGain: string;
+  received: string;
+  acquisitionGain: string;
+  capitalGain: string;
+  thresholdLeft: string;
+  orders: { order: LotOrder; tax: string; net: string }[];
+  lots: { id: string; vestDate: string; grant: string; available: string; sold: string; vestValueEur: string }[];
+  curve: { quantity: number; net: string; tax: string }[];
+  thresholdQuantity: number | null;
+  split: { first: string; second: string; net: string; gain: string } | null;
+  warnings: string[];
+}
+
 export const api = {
+  workshop: (settings: WorkshopSettings) => invoke<Workshop | null>("workshop", { settings }),
   status: () => invoke<{ hasArchive: boolean; hasKey: boolean }>("status"),
   importArchive: (path: string, password: string) => invoke<View>("import_archive", { path, password }),
   unlock: (password: string) => invoke<View>("unlock", { password }),

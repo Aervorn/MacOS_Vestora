@@ -2,6 +2,7 @@
 //! Les montants sont des `Decimal`, jamais des flottants. Les dates sont des jours calendaires.
 
 pub mod amount;
+pub mod atelier;
 pub mod backup;
 pub mod dashboard;
 pub mod declaration;

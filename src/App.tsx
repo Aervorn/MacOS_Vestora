@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, type View } from "./api";
 import { formatter } from "./format";
 import Welcome from "./components/Welcome";
-import Sidebar from "./components/Sidebar";
+import Sidebar, { type Screen } from "./components/Sidebar";
+import Simulator from "./components/Simulator";
 import Dashboard from "./components/Dashboard";
 import Timeline from "./components/Timeline";
 
@@ -11,6 +12,7 @@ const REFRESH_MINUTES = 5;
 export default function App() {
   const [view, setView] = useState<View | null>(null);
   const [masked, setMasked] = useState(false);
+  const [screen, setScreen] = useState<Screen>("dashboard");
   const [refreshing, setRefreshing] = useState(false);
   const format = useMemo(() => formatter(masked), [masked]);
 
@@ -39,20 +41,27 @@ export default function App() {
   const close = () => {
     void api.close();
     setView(null);
+    setScreen("dashboard");
   };
 
   return (
-    <div className="layout">
-      <Sidebar demo={view.demo} onClose={close} />
-      <Dashboard
-        view={view}
-        format={format}
-        masked={masked}
-        refreshing={refreshing}
-        onMask={() => setMasked(!masked)}
-        onRefresh={refresh}
-      />
-      <Timeline data={view.dashboard} format={format} />
+    <div className={screen === "dashboard" ? "layout" : "layout wide"}>
+      <Sidebar demo={view.demo} screen={screen} onScreen={setScreen} onClose={close} />
+      {screen === "dashboard" ? (
+        <>
+          <Dashboard
+            view={view}
+            format={format}
+            masked={masked}
+            refreshing={refreshing}
+            onMask={() => setMasked(!masked)}
+            onRefresh={refresh}
+          />
+          <Timeline data={view.dashboard} format={format} />
+        </>
+      ) : (
+        <Simulator data={view.dashboard} format={format} masked={masked} onMask={() => setMasked(!masked)} />
+      )}
     </div>
   );
 }

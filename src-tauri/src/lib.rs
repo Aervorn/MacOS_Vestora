@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State};
+use vestora_core::atelier::{self, Settings, Workshop};
 use vestora_core::backup::{self, payload::BackupPayload};
 use vestora_core::dashboard::{self, Dashboard, Market};
 use vestora_core::{demo, market::PricePoint, market::Quote};
@@ -31,6 +32,16 @@ struct Session {
 
 #[derive(Default)]
 struct App(Mutex<Option<Session>>);
+
+impl Session {
+    fn market(&self) -> Market {
+        Market {
+            quote: self.market.quote.clone(),
+            eur_per_usd: self.market.eur_per_usd,
+            history: self.market.history.clone(),
+        }
+    }
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -55,14 +66,9 @@ fn data_file(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
 }
 
 fn view(session: &Session, errors: Vec<String>) -> Result<View, String> {
-    let market = Market {
-        quote: session.market.quote.clone(),
-        eur_per_usd: session.market.eur_per_usd,
-        history: session.market.history.clone(),
-    };
     let today = Local::now().date_naive();
-    let dashboard =
-        dashboard::build(&session.payload, &market, &Local, today).map_err(|e| e.to_string())?;
+    let dashboard = dashboard::build(&session.payload, &session.market(), &Local, today)
+        .map_err(|e| e.to_string())?;
     Ok(View {
         dashboard,
         demo: session.demo,
@@ -210,6 +216,21 @@ fn refresh(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
     view(session, errors)
 }
 
+/// Vide tant que le cours ou le taux de change manque.
+#[tauri::command(async)]
+fn workshop(state: State<'_, App>, settings: Settings) -> Result<Option<Workshop>, String> {
+    let guard = state.0.lock().expect("session");
+    let session = guard.as_ref().ok_or("Aucune sauvegarde ouverte.")?;
+    atelier::build(
+        &session.payload,
+        &session.market(),
+        &Local,
+        Local::now().date_naive(),
+        &settings,
+    )
+    .map_err(|e| e.to_string())
+}
+
 #[tauri::command(async)]
 fn save_api_key(key: String) -> Result<(), String> {
     market::save_api_key(&key)
@@ -230,6 +251,7 @@ pub fn run() {
             unlock,
             open_demo,
             refresh,
+            workshop,
             save_api_key,
             close_session
         ])
