@@ -36,6 +36,8 @@ pub struct Dashboard {
     pub usd_per_eur: Option<String>,
     pub figures: Figures,
     pub grants: Vec<GrantSummary>,
+    /// Nombre de lots saisis.
+    pub lots: usize,
     pub sale_years: Vec<SaleYear>,
     pub timeline: Vec<TimelineEvent>,
     pub history: Vec<ChartPoint>,
@@ -272,6 +274,7 @@ pub fn build<Tz: TimeZone>(
     let vests = vest_points(&all, splits, today);
     Ok(Dashboard {
         today,
+        lots: payload.grants.iter().map(|g| g.lots.len()).sum(),
         symbol: symbol(payload),
         company: setting(payload, "stock.name"),
         price_usd: market.quote.as_ref().map(|q| money(q.price)),

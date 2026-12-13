@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowDownNarrowWide, ArrowUpNarrowWide } from "lucide-react";
 import type { Dashboard, TimelineEvent } from "../api";
 import * as show from "../format";
 
 const FILTERS = [["all", "Tout"], ["vest", "Vestings"], ["sale", "Ventes"]] as const;
 type Filter = (typeof FILTERS)[number][0];
 
+const ORDER = "timeline.newestFirst";
+
+function savedOrder() {
+  try {
+    return localStorage.getItem(ORDER) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export default function Timeline({ data, format }: { data: Dashboard; format: show.Format }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [newestFirst, setNewestFirst] = useState(savedOrder);
   const todayRef = useRef<HTMLLIElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -15,7 +27,16 @@ export default function Timeline({ data, format }: { data: Dashboard; format: sh
     const list = listRef.current;
     const mark = todayRef.current;
     if (list && mark) list.scrollTop = mark.offsetTop - list.offsetTop - 130;
-  }, [filter]);
+  }, [filter, newestFirst]);
+
+  const reverse = () => {
+    setNewestFirst(!newestFirst);
+    try {
+      localStorage.setItem(ORDER, String(!newestFirst));
+    } catch {
+      /* Le choix ne sera pas retenu. */
+    }
+  };
 
   const events = data.timeline.filter(
     (e) => filter === "all" || (filter === "sale" ? e.kind === "sale" : e.kind !== "sale"),
@@ -56,10 +77,28 @@ export default function Timeline({ data, format }: { data: Dashboard; format: sh
     );
   };
 
+  const today = (
+    <li key="today" ref={todayRef} className="event today">
+          <span className="mark" />
+          <div>
+            <div className="when">{show.date(data.today)}</div>
+            <strong>Aujourd'hui</strong>
+            <div className="small">{format.qty(data.figures.sellableShares)} actions cessibles</div>
+          </div>
+        </li>
+  );
+  const rows = [...past.map(item), today, ...next.map(item)];
+  if (newestFirst) rows.reverse();
+
   return (
     <aside className="timeline" aria-label="Frise">
       <div className="titlebar" data-tauri-drag-region />
-      <h2>Ma frise</h2>
+      <div className="timeline-head">
+        <h2>Ma frise</h2>
+        <button className="icon-button" onClick={reverse} title={newestFirst ? "Du plus récent au plus ancien : afficher dans l'ordre chronologique" : "Ordre chronologique : afficher le plus récent en haut"} aria-label="Inverser l'ordre de la frise">
+          {newestFirst ? <ArrowUpNarrowWide size={15} /> : <ArrowDownNarrowWide size={15} />}
+        </button>
+      </div>
       <div className="filters">
         {FILTERS.map(([id, label]) => (
           <button key={id} className="chip" aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -68,16 +107,7 @@ export default function Timeline({ data, format }: { data: Dashboard; format: sh
         ))}
       </div>
       <ol ref={listRef}>
-        {past.map(item)}
-        <li ref={todayRef} className="event today">
-          <span className="mark" />
-          <div>
-            <div className="when">{show.date(data.today)}</div>
-            <strong>Aujourd'hui</strong>
-            <div className="small">{format.qty(data.figures.sellableShares)} actions cessibles</div>
-          </div>
-        </li>
-        {next.map(item)}
+        {rows}
       </ol>
     </aside>
   );

@@ -16,12 +16,27 @@ import Frise from "./components/Frise";
 import News from "./components/News";
 import Settings from "./components/Settings";
 import { watchUpdates } from "./updater";
+import Toolbar from "./components/Toolbar";
+import About from "./components/About";
+
+const TITLES: Record<Screen, string> = {
+  dashboard: "Tableau de bord",
+  frise: "Ma frise",
+  simulator: "Atelier de vente",
+  lots: "Lots",
+  sales: "Ventes",
+  tax: "Fiscalité",
+  income: "Revenus du foyer",
+  news: "Actualités",
+  settings: "Réglages",
+};
 
 export default function App() {
   const [view, setView] = useState<View | null>(null);
   /* Masqués au lancement et après chaque verrouillage. */
   const [masked, setMasked] = useState(true);
   const [screen, setScreen] = useState<Screen>("dashboard");
+  const [about, setAbout] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [registers, setRegisters] = useState<Registers | null>(null);
   /* Touch ID n'est proposé de lui-même qu'au lancement, pas après un verrouillage. */
@@ -31,8 +46,20 @@ export default function App() {
 
   useEffect(() => void api.setMasked(masked), [masked]);
   useEffect(() => watchUpdates(), []);
+  // Menu de macOS. Verrouillée, les réglages attendent le déverrouillage : l'écran d'accueil reste.
+  useEffect(() => {
+    const listening = [
+      listen("menu-about", () => setAbout(true)),
+      listen("menu-settings", () => setScreen("settings")),
+    ];
+    return () => listening.forEach((l) => void l.then((stop) => stop()));
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.metaKey && e.key === ",") {
+        e.preventDefault();
+        setScreen("settings");
+      }
       if (e.metaKey && e.shiftKey && e.key.toLowerCase() === "h") {
         e.preventDefault();
         setMasked((m) => !m);
@@ -97,8 +124,15 @@ export default function App() {
     setRegisters(result.registers);
   }, []);
 
+  const aboutDialog = about && <About onClose={() => setAbout(false)} />;
+
   if (!view) {
-    return <Welcome auto={!launched} onOpen={(next) => { setLaunched(true); setView(next); if (next.demo) setMasked(false); }} />;
+    return (
+      <>
+        <Welcome auto={!launched} onOpen={(next) => { setLaunched(true); setScreen("dashboard"); setView(next); if (next.demo) setMasked(false); }} />
+        {aboutDialog}
+      </>
+    );
   }
 
   const close = () => {
@@ -122,28 +156,36 @@ export default function App() {
   };
 
   const tableProps = registers && {
-    registers, format, masked, today: view.dashboard.today, onMask: () => setMasked(!masked), onEdited: edited,
+    registers, format, today: view.dashboard.today, onEdited: edited,
   };
 
-  const screenProps = { today: view.dashboard.today, format, masked, onMask: () => setMasked(!masked), onEdited: edited };
+  const screenProps = { today: view.dashboard.today, format, masked, onEdited: edited };
 
   return (
-    <div className={screen === "dashboard" ? "layout" : "layout wide"}>
-      <Sidebar demo={view.demo} screen={screen} onScreen={setScreen} onClose={close} onExport={() => void exportArchive()} />
+    <div className="layout">
+      <Sidebar demo={view.demo} grants={view.dashboard.grants.length} lots={view.dashboard.lots} screen={screen} onScreen={setScreen} />
+      <div className="content">
+      <Toolbar
+        title={TITLES[screen]}
+        demo={view.demo}
+        masked={masked}
+        onMask={() => setMasked(!masked)}
+        onExport={() => void exportArchive()}
+        onClose={close}
+      />
+      <div className={screen === "dashboard" ? "body with-timeline" : "body"}>
       {screen === "dashboard" ? (
         <>
           <Dashboard
             view={view}
             format={format}
-            masked={masked}
             refreshing={refreshing}
-            onMask={() => setMasked(!masked)}
             onRefresh={refresh}
           />
           <Timeline data={view.dashboard} format={format} />
         </>
       ) : screen === "frise" ? (
-        <Frise data={view.dashboard} format={format} masked={masked} onMask={() => setMasked(!masked)} onSimulate={() => setScreen("simulator")} />
+        <Frise data={view.dashboard} format={format} onSimulate={() => setScreen("simulator")} />
       ) : screen === "news" ? (
         <News
           maxAge={newsMaxAge}
@@ -159,12 +201,15 @@ export default function App() {
       ) : screen === "income" ? (
         <Income {...screenProps} />
       ) : screen === "simulator" ? (
-        <Simulator data={view.dashboard} format={format} masked={masked} onMask={() => setMasked(!masked)} />
+        <Simulator data={view.dashboard} format={format} masked={masked} />
       ) : tableProps && screen === "lots" ? (
         <Lots {...tableProps} figures={view.dashboard.figures} />
       ) : tableProps ? (
         <Sales {...tableProps} />
       ) : null}
+      </div>
+      </div>
+      {aboutDialog}
     </div>
   );
 }

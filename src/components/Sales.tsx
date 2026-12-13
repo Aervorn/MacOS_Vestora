@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { confirm } from "@tauri-apps/plugin-dialog";
-import { Building2, Eye, EyeOff, Plus, SquarePen, Trash2, TriangleAlert } from "lucide-react";
+import { Building2, Plus, SquarePen, Trash2, TriangleAlert } from "lucide-react";
 import { api, type Candidate, type Change, type Edited, type Registers, type SaleRow } from "../api";
 import * as show from "../format";
 import { decimal, shown, Field, Modal } from "./Form";
@@ -11,12 +11,10 @@ interface Props {
   registers: Registers;
   today: string;
   format: show.Format;
-  masked: boolean;
-  onMask: () => void;
   onEdited: (edited: Edited) => void;
 }
 
-export default function Sales({ registers, today, format, masked, onMask, onEdited }: Props) {
+export default function Sales({ registers, today, format, onEdited }: Props) {
   /* undefined : fermé ; null : nouvelle vente. */
   const [open, setOpen] = useState<SaleRow | null | undefined>(undefined);
   const { run, error, busy, clear } = useEditor(onEdited);
@@ -33,12 +31,7 @@ export default function Sales({ registers, today, format, masked, onMask, onEdit
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
       <div className="page-head">
-        <h1 className="page-title">Ventes</h1>
-        <button className="icon-button" onClick={onMask} title={masked ? "Afficher les montants" : "Masquer les montants"}>
-          {masked ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
         <button className="button primary" onClick={() => edit(null)}><Plus size={14} /> Nouvelle vente</button>
       </div>
       {error && open === undefined && <p className="notice" role="alert">{error}</p>}
@@ -93,7 +86,7 @@ function SaleCard({ sale, format, busy, onEdit, onDelete }: CardProps) {
             <h2>Vente du {show.date(sale.date)}</h2>
             {sale.broker && <span className="pill" title="Broker de la vente"><Building2 size={13} /> {sale.broker}</span>}
           </div>
-          {summary && <p className="muted">{summary}</p>}
+          <p className="muted sale-line" title={summary}>{summary || "Aucun lot rattaché"}</p>
         </div>
         <button className={incomplete ? "button warn" : "button"} onClick={onEdit}>
           <SquarePen size={14} /> {incomplete ? "Compléter…" : "Modifier…"}
@@ -114,14 +107,23 @@ function SaleCard({ sale, format, busy, onEdit, onDelete }: CardProps) {
           </>
         )}
       </div>
-      {fees.length > 0 && <p className="muted">Frais : {fees.join(" · ")}</p>}
-      {sale.repatriationRate && !incomplete && sale.fxGainEur !== null && (
-        <p className={loss ? "down" : "up"}>
+      {/* Toujours trois lignes, renseignées ou non : les cartes gardent la même hauteur. */}
+      <p className="muted sale-line">Frais : {fees.length > 0 ? fees.join(" · ") : format.eur("0")}</p>
+      {sale.repatriationRate && !incomplete && sale.fxGainEur !== null ? (
+        <p className={`sale-line ${loss ? "down" : "up"}`}>
           Rapatrié{sale.repatriationDate && ` le ${show.date(sale.repatriationDate)}`} à {show.plain(sale.repatriationRate)} € / $ :{" "}
           {loss ? "perte" : "gain"} de change de {format.eur(sale.fxGainEur.replace("-", ""))}
         </p>
+      ) : (
+        <p className="muted sale-line">
+          {sale.repatriationRate ? "Gain de change : en attente du cours et du taux de vente" : "Rapatriement non renseigné"}
+        </p>
       )}
-      {sale.note.trim() && <p><em>« {sale.note.trim()} »</em></p>}
+      {sale.note.trim() ? (
+        <p className="sale-line" title={sale.note.trim()}><em>« {sale.note.trim()} »</em></p>
+      ) : (
+        <p className="sale-line"><button className="sale-add" onClick={onEdit}>Éditer la vente pour ajouter une note</button></p>
+      )}
     </section>
   );
 }

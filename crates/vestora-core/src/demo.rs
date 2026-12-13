@@ -217,3 +217,28 @@ pub fn history(today: NaiveDate) -> Vec<crate::market::PricePoint> {
     });
     points
 }
+
+/// Séances d'exemple : `count` points espacés de `step` minutes, de 14 h 30 à 21 h (UTC),
+/// sur les derniers jours ouvrés.
+pub fn intraday(today: NaiveDate, step: u32, count: usize) -> Vec<crate::market::IntradayPoint> {
+    use chrono::Datelike;
+    let per_day = (390 / step) as usize;
+    let mut points = Vec::new();
+    let mut day = today;
+    while points.len() < count {
+        if day.weekday().number_from_monday() <= 5 {
+            for slot in (0..per_day).rev() {
+                let minutes = 14 * 60 + 30 + slot as u32 * step;
+                let wave = ((points.len() % 14) as i64 - 7).abs() - 3;
+                points.push(crate::market::IntradayPoint {
+                    date: format!("{day}T{:02}:{:02}:00Z", minutes / 60, minutes % 60),
+                    close: dec!(349.54) - Decimal::new(points.len() as i64 * 9 - wave * 60, 2),
+                });
+            }
+        }
+        day = day.pred_opt().unwrap_or(day);
+    }
+    points.truncate(count);
+    points.reverse();
+    points
+}

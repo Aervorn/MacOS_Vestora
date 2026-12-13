@@ -1,6 +1,5 @@
 /* Éléments communs aux écrans Revenus du foyer et Fiscalité. */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import type { Change, Edited } from "../api";
 import { useEditor } from "./useEditor";
 import { decimal, shown } from "./Form";
@@ -10,7 +9,6 @@ export interface ScreenProps {
   today: string;
   format: Format;
   masked: boolean;
-  onMask: () => void;
   onEdited: (edited: Edited) => void;
 }
 
@@ -48,20 +46,13 @@ export function useScreen<T extends { year: number }>(
   return { data, setYear, failure, editor };
 }
 
-export function PageHead({ title, masked, onMask, years, year, onYear }: {
-  title: string;
-  masked: boolean;
-  onMask: () => void;
+export function PageHead({ years, year, onYear }: {
   years: number[];
   year: number;
   onYear: (year: number) => void;
 }) {
   return (
     <div className="page-head">
-      <h1 className="page-title">{title}</h1>
-      <button className="icon-button" onClick={onMask} title={masked ? "Afficher les montants" : "Masquer les montants"}>
-        {masked ? <EyeOff size={16} /> : <Eye size={16} />}
-      </button>
       <div className="years" role="group" aria-label="Année">
         {years.map((y) => (
           <button key={y} className="chip" aria-pressed={y === year} onClick={() => onYear(y)}>{y}</button>

@@ -101,6 +101,45 @@ pub fn twelve_data_history(data: &[u8]) -> Result<Vec<PricePoint>, MarketError> 
     Ok(points)
 }
 
+/// Cours pendant la séance ; `date` est l'instant en temps universel (« 2026-11-03T15:30:00Z »).
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct IntradayPoint {
+    pub date: String,
+    pub close: Decimal,
+}
+
+/// Réponse intrajournalière de Twelve Data, demandée en UTC, du plus ancien au plus récent.
+pub fn twelve_data_intraday(data: &[u8]) -> Result<Vec<IntradayPoint>, MarketError> {
+    #[derive(Deserialize)]
+    struct Bar {
+        datetime: String,
+        close: String,
+    }
+    #[derive(Deserialize)]
+    struct Response {
+        status: Option<String>,
+        message: Option<String>,
+        values: Option<Vec<Bar>>,
+    }
+    let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
+    api_error(r.status.as_deref(), r.message)?;
+    let mut points: Vec<IntradayPoint> = r
+        .values
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|bar| {
+            let at =
+                chrono::NaiveDateTime::parse_from_str(&bar.datetime, "%Y-%m-%d %H:%M:%S").ok()?;
+            Some(IntradayPoint {
+                date: at.format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+                close: Decimal::from_str(&bar.close).ok()?,
+            })
+        })
+        .collect();
+    points.sort_by(|a, b| a.date.cmp(&b.date));
+    Ok(points)
+}
+
 /// Séances complètes (ouverture, plus haut, plus bas, clôture), pour la vérification.
 pub fn twelve_data_bars(data: &[u8]) -> Result<Prices, MarketError> {
     #[derive(Deserialize)]

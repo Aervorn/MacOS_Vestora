@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import { api, type Dashboard, type LotOrder, type Workshop, type WorkshopSettings } from "../api";
 import * as show from "../format";
+import { priceTicks } from "./PriceChart";
 
 const ORDERS: [LotOrder, string][] = [
   ["old", "Plus anciens d'abord"],
@@ -62,10 +62,9 @@ interface Props {
   data: Dashboard;
   format: show.Format;
   masked: boolean;
-  onMask: () => void;
 }
 
-export default function Simulator({ data, format, masked, onMask }: Props) {
+export default function Simulator({ data, format, masked }: Props) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [result, setResult] = useState<Workshop | null>(null);
   const [error, setError] = useState("");
@@ -91,15 +90,9 @@ export default function Simulator({ data, format, masked, onMask }: Props) {
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
-      <div className="row">
-        <h1 className="page-title">Atelier de vente</h1>
+      <div className="page-head end">
         <div className="row">
           <button className="button plain" onClick={() => setForm(EMPTY)}>Réinitialiser</button>
-          <button className="button" onClick={onMask} aria-pressed={masked}>
-            {masked ? <Eye size={14} /> : <EyeOff size={14} />}
-            {masked ? "Afficher les montants" : "Masquer les montants"}
-          </button>
         </div>
       </div>
       {error && <div className="notice">{error}</div>}
@@ -300,7 +293,7 @@ function Results({ result: r, form, format, masked, onChange }: PartProps & { re
         )}
       </section>
 
-      {r.curve.length > 1 && <Curve result={r} />}
+      {r.curve.length > 1 && <Curve result={r} format={format} />}
 
       {r.split && (
         <section className="scenarios" aria-label="Scénarios">
@@ -351,21 +344,34 @@ function Line({ label, note, value }: { label: string; note?: string; value: str
   );
 }
 
-function Curve({ result: r }: { result: Workshop }) {
+function Curve({ result: r, format }: { format: show.Format; result: Workshop }) {
   const end = r.curve[r.curve.length - 1].quantity || 1;
-  const top = Math.max(1, ...r.curve.flatMap((p) => [Number(p.net), Number(p.tax)]));
+  const values = r.curve.flatMap((p) => [Number(p.net), Number(p.tax)]);
+  const ticks = priceTicks(Math.min(0, ...values), Math.max(1, ...values));
+  const bottom = ticks[0];
+  const top = ticks[ticks.length - 1];
   const x = (n: number) => (n / end) * 1000;
-  const y = (value: string) => 165 - (Number(value) / top) * 158;
+  const y = (value: string) => 165 - ((Number(value) - bottom) / (top - bottom)) * 158;
   const path = (key: "net" | "tax") => r.curve.map((p, i) => `${i ? "L" : "M"}${x(p.quantity).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(" ");
   return (
     <section className="card" aria-label="Net selon la quantité">
       <h2>Net et impôts selon le nombre d'actions</h2>
-      <svg className="curve" viewBox="0 0 1000 170" preserveAspectRatio="none" role="img" aria-label={`Courbes du net et des impôts de 0 à ${end} actions`}>
+      <div className="curve-frame">
+        <div className="chart-y" aria-hidden="true">
+          {ticks.map((t) => <span key={t} style={{ top: `${(y(String(t)) / 165) * 100}%` }}>{format.eur(String(t)).replace(",00", "")}</span>)}
+        </div>
+      <svg className="curve" viewBox="0 0 1000 165" preserveAspectRatio="none" role="img" aria-label={`Courbes du net et des impôts de 0 à ${end} actions`}>
+        <path className="curve-grid" d={ticks.map((t) => `M0 ${y(String(t))}H1000`).join(" ")} />
         <path className="curve-net" d={path("net")} />
         <path className="curve-tax" d={path("tax")} />
-        <path className="curve-mark" d={`M${x(Number(r.quantity))} 0V170`} />
-        {r.thresholdQuantity !== null && <path className="curve-threshold" d={`M${x(r.thresholdQuantity)} 0V170`} />}
+        <path className="curve-mark" d={`M${x(Number(r.quantity))} 0V165`} />
+        {r.thresholdQuantity !== null && <path className="curve-threshold" d={`M${x(r.thresholdQuantity)} 0V165`} />}
       </svg>
+        <div className="curve-x" aria-hidden="true">
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio) => <span key={ratio} style={{ left: `${ratio * 100}%` }}>{format.qty(String(Math.round(end * ratio)))}</span>)}
+        </div>
+        <div className="curve-unit">actions vendues</div>
+      </div>
       <div className="legend">
         <span className="key-net">Net</span>
         <span className="key-tax">Impôts</span>

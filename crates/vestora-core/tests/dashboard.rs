@@ -133,3 +133,19 @@ fn reponses_des_services() {
         .unwrap();
     assert_eq!(rate, dec!(0.8712));
 }
+
+#[test]
+fn cours_intrajournaliers() {
+    let points = market::twelve_data_intraday(
+        br#"{"values":[{"datetime":"2026-11-03 15:35:00","close":"10.5"},{"datetime":"2026-11-03 15:30:00","close":"10"}]}"#,
+    )
+    .unwrap();
+    assert_eq!(points[0].date, "2026-11-03T15:30:00Z");
+    assert_eq!(points[1].close, dec!(10.5));
+
+    // Démonstration : le bon nombre de points, dans l'ordre, sans week-end (ici un dimanche).
+    let demo = vestora_core::demo::intraday(day(2026, 12, 13), 30, 65);
+    assert_eq!(demo.len(), 65);
+    assert!(demo.windows(2).all(|p| p[0].date < p[1].date));
+    assert_eq!(demo[64].date, "2026-12-11T20:30:00Z");
+}

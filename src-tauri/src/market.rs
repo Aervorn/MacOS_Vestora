@@ -5,7 +5,7 @@ use rust_decimal::Decimal;
 use std::io::Read;
 use std::time::Duration;
 use vestora_core::declaration_import::{self, Bareme, BAREME_URL};
-use vestora_core::market::{self, PricePoint, Quote};
+use vestora_core::market::{self, IntradayPoint, PricePoint, Quote};
 use vestora_core::verification::Prices;
 
 /// Même entrée du trousseau que l'app Swift : la clé déjà saisie est reprise.
@@ -73,6 +73,28 @@ pub fn history(symbol: &str, key: &str, today: NaiveDate) -> Result<Vec<PricePoi
         "Twelve Data",
     )?;
     market::twelve_data_history(&body).map_err(|e| e.to_string())
+}
+
+/// Les `count` derniers cours à l'intervalle donné (« 5min », « 30min »), en temps universel.
+pub fn intraday(
+    symbol: &str,
+    key: &str,
+    interval: &str,
+    count: usize,
+) -> Result<Vec<IntradayPoint>, String> {
+    let url = format!("{TWELVE_DATA}/time_series");
+    let body = get(
+        &url,
+        &[
+            ("symbol", symbol),
+            ("interval", interval),
+            ("outputsize", &count.to_string()),
+            ("timezone", "UTC"),
+            ("apikey", key),
+        ],
+        "Twelve Data",
+    )?;
+    market::twelve_data_intraday(&body).map_err(|e| e.to_string())
 }
 
 /// Dernier taux BCE publié (€ pour 1 $), sans clé.

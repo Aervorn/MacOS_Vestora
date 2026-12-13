@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { confirm, open as openFile } from "@tauri-apps/plugin-dialog";
 import {
-  ArrowUpDown, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Eye, EyeOff, Pencil, Plus, ShieldCheck, Trash2, TriangleAlert,
+  ArrowUpDown, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Pencil, Plus, ShieldCheck, Trash2, TriangleAlert,
 } from "lucide-react";
 import type { Edited, Figures, GrantRow, LotRow, Registers } from "../api";
 import * as show from "../format";
@@ -112,12 +112,10 @@ interface Props {
   registers: Registers;
   today: string;
   format: show.Format;
-  masked: boolean;
-  onMask: () => void;
   onEdited: (edited: Edited) => void;
 }
 
-export default function Lots({ figures, registers, today, format, masked, onMask, onEdited }: Props) {
+export default function Lots({ figures, registers, today, format, onEdited }: Props) {
   const [open, setOpen] = useState<Open | null>(null);
   const [folded, setFolded] = useState<string[]>(() => stored("lots.repliees", []));
   const [oldestFirst, setOldestFirst] = useState(() => stored("lots.anciennes", false));
@@ -149,12 +147,7 @@ export default function Lots({ figures, registers, today, format, masked, onMask
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
       <div className="page-head">
-        <h1 className="page-title">Lots</h1>
-        <button className="icon-button" onClick={onMask} title={masked ? "Afficher les montants" : "Masquer les montants"}>
-          {masked ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
         <button className="button plain" onClick={reverse} disabled={!registers.grants.length}>
           <ArrowUpDown size={14} /> {oldestFirst ? "Plus anciennes d'abord" : "Plus récentes d'abord"}
         </button>

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { confirm, open } from "@tauri-apps/plugin-dialog";
 import { getVersion } from "@tauri-apps/api/app";
-import { Cloud, Download, Info, KeyRound, Newspaper, PanelTop, Split as SplitIcon, Trash2, TrendingUp } from "lucide-react";
+import { Cloud, Download, Newspaper, PanelTop, Pencil, Settings2, Split as SplitIcon, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
 import { api, type BackupState, type Edited, type Preferences, type SettingValue, type View } from "../api";
-import { Panel } from "./Household";
+import { AGES } from "./News";
+import { applyAppearance, savedAppearance, type Appearance } from "../appearance";
 import { decimal } from "./Form";
 import { useEditor } from "./useEditor";
 import * as show from "../format";
@@ -17,6 +18,46 @@ interface Props {
 
 const stamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
 const when = (at: string) => stamp.format(new Date(at));
+
+/** Un groupe de réglages : une carte dont l'icône du titre prend la teinte, comme dans Nuvora et Glypho. */
+function Panel({ title, icon: Icon, tint, children }: { title: string; icon: LucideIcon; tint: string; children: ReactNode }) {
+  return (
+    <section className="setting-panel" style={{ "--tint": `var(--${tint})` } as CSSProperties}>
+      <h2><Icon size={17} strokeWidth={1.9} /> {title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Sous-groupe : petit titre en capitales, réglages, explication. */
+function Group({ title, footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="setting-group">
+      {title && <div className="setting-title">{title}</div>}
+      {children}
+      {footer && <p className="setting-footer">{footer}</p>}
+    </div>
+  );
+}
+
+/** Une ligne : libellé à gauche, réglage à droite. */
+function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="setting-row">
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Toggle({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="setting-row">
+      <span>{label}</span>
+      <input type="checkbox" role="switch" className="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
 
 export default function Settings({ view, onEdited, onView }: Props) {
   const [preferences, setPreferences] = useState<Preferences | null>(null);
@@ -37,50 +78,120 @@ export default function Settings({ view, onEdited, onView }: Props) {
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
-      <h1 className="page-title">Réglages</h1>
       {editor.error && <div className="notice" role="alert">{editor.error}</div>}
       {preferences && (
-        <div className="panels">
-          <Market view={view} preferences={preferences} set={set} onView={onView} />
-          <Panel title="Barre des menus" icon={<PanelTop size={15} />}>
-            <label className="check">
-              <input type="checkbox" checked={preferences.menubarVisible} onChange={(e) => set("menubar.visible", { bool: e.target.checked })} />
-              Afficher Vestora dans la barre des menus
-            </label>
-            <label className="input">
-              <span>Contenu</span>
-              <select className="field" value={preferences.menubarContent} disabled={!preferences.menubarVisible} onChange={(e) => set("menubar.content", { string: e.target.value })}>
-                <option value="price">Le cours</option>
-                <option value="value">La valeur de mes actions</option>
-                <option value="both">Les deux</option>
-              </select>
-            </label>
-            <p className="hint">Verrouillée ou montants masqués, seul le cours apparaît. Avec l'icône, fermer la fenêtre ne quitte pas l'app.</p>
-          </Panel>
-          <Panel title="Actualités" icon={<Newspaper size={15} />}>
-            <label className="input">
-              <span>Ancienneté maximale des articles, en jours (0 : sans limite)</span>
-              <input
-                key={preferences.newsMaxAgeDays}
-                className="field"
-                type="number"
-                min={0}
-                defaultValue={preferences.newsMaxAgeDays}
-                onBlur={(e) => {
-                  const days = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                  if (days !== preferences.newsMaxAgeDays) set("news.maxAgeDays", { int: days });
-                }}
-              />
-            </label>
-          </Panel>
-          <Splits preferences={preferences} run={editor.run} />
-          <Backups demo={view.demo} onView={onView} />
-          <Updates />
-          <About />
+        <div className="settings">
+          <div className="settings-column">
+            <General demo={view.demo} />
+            <Market view={view} preferences={preferences} set={set} onView={onView} />
+          </div>
+          <div className="settings-column">
+            <Backups demo={view.demo} onView={onView} />
+            <Updates />
+          </div>
+          <div className="settings-column">
+            <Panel title="Barre des menus" icon={PanelTop} tint="sold">
+              <Group footer="Verrouillée ou montants masqués, seul le cours apparaît. Avec l'icône, fermer la fenêtre ne quitte pas l'app.">
+                <Toggle label="Afficher Vestora dans la barre des menus" checked={preferences.menubarVisible} onChange={(on) => set("menubar.visible", { bool: on })} />
+                <Row label="Contenu">
+                  <select className="field" value={preferences.menubarContent} disabled={!preferences.menubarVisible} onChange={(e) => set("menubar.content", { string: e.target.value })}>
+                    <option value="price">Le cours</option>
+                    <option value="value">La valeur de mes actions</option>
+                    <option value="both">Les deux</option>
+                  </select>
+                </Row>
+              </Group>
+            </Panel>
+            <Panel title="Actualités" icon={Newspaper} tint="owned">
+              <Group footer="Les articles plus anciens ne sont pas affichés.">
+                <Row label="Ancienneté maximale des articles">
+                  <select className="field" value={preferences.newsMaxAgeDays} onChange={(e) => set("news.maxAgeDays", { int: Number(e.target.value) })}>
+                    {AGES.map(([days, label]) => <option key={days} value={days}>{label}</option>)}
+                  </select>
+                </Row>
+              </Group>
+            </Panel>
+            <Splits preferences={preferences} run={editor.run} />
+          </div>
         </div>
       )}
     </main>
+  );
+}
+
+function General({ demo }: { demo: boolean }) {
+  const [appearance, setAppearance] = useState<Appearance>(savedAppearance);
+  const [access, setAccess] = useState({ canTouchId: false, touchId: false });
+  const [asking, setAsking] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const reload = useCallback(() => {
+    api.status().then(setAccess).catch(() => undefined);
+  }, []);
+  useEffect(reload, [reload]);
+
+  const apply = async (value: string | null) => {
+    setError("");
+    try {
+      await api.setTouchId(value);
+      setAsking(false);
+      setPassword("");
+      reload();
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+
+  return (
+    <Panel title="Apparence et sécurité" icon={Settings2} tint="sold">
+      <Group title="Apparence">
+        <Row label="Thème">
+          <select
+            className="field"
+            value={appearance}
+            onChange={(e) => {
+              const next = e.target.value as Appearance;
+              setAppearance(next);
+              applyAppearance(next);
+            }}
+          >
+            <option value="system">Comme macOS</option>
+            <option value="light">Clair</option>
+            <option value="dark">Sombre</option>
+          </select>
+        </Row>
+      </Group>
+      <Group title="Verrouillage" footer="Vestora se verrouille quand l'écran se verrouille ou que le Mac se met en veille. Le mot de passe reste toujours accepté.">
+        {access.canTouchId ? (
+          <Toggle
+            label="Déverrouiller avec Touch ID"
+            checked={access.touchId || asking}
+            disabled={demo}
+            onChange={(on) => {
+              if (on) setAsking(true);
+              else if (access.touchId) void apply(null);
+              else setAsking(false);
+            }}
+          />
+        ) : (
+          <p className="setting-footer">Touch ID n'est pas disponible ici.</p>
+        )}
+        {asking && (
+          <form
+            className="inline-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void apply(password);
+            }}
+          >
+            <label className="input"><span>Mot de passe de Vestora</span><input className="field" type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+            <button className="button primary" disabled={!password}>Activer</button>
+          </form>
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+      </Group>
+    </Panel>
   );
 }
 
@@ -94,11 +205,22 @@ function Market({ view, preferences, set, onView }: {
   const [name, setName] = useState(preferences.name);
   const [key, setKey] = useState("");
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const stock = (event: FormEvent) => {
     event.preventDefault();
     set("stock.symbol", { string: symbol });
     set("stock.name", { string: name });
+  };
+  const read = async () => {
+    setBusy(true);
+    try {
+      onView(await api.refresh());
+    } catch (e) {
+      setStatus(String(e));
+    } finally {
+      setBusy(false);
+    }
   };
   const saveKey = async (event: FormEvent) => {
     event.preventDefault();
@@ -106,36 +228,42 @@ function Market({ view, preferences, set, onView }: {
       await api.saveApiKey(key);
       setKey("");
       setStatus("Clé enregistrée dans le trousseau.");
-      onView(await api.refresh());
+      await read();
     } catch (e) {
       setStatus(String(e));
     }
   };
 
   return (
-    <Panel title="Données de marché" icon={<TrendingUp size={15} />}>
-      <form className="inline-form" onSubmit={stock}>
-        <label className="input"><span>Symbole</span><input className="field" value={symbol} onChange={(e) => setSymbol(e.target.value)} /></label>
-        <label className="input"><span>Nom</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <button className="button">Enregistrer</button>
-      </form>
-      <p className="hint">L'action de tes RSU : son symbole sur une place américaine, cotée en dollars.</p>
-      <form className="inline-form" onSubmit={saveKey}>
-        <label className="input">
-          <span><KeyRound size={11} /> Clé Twelve Data {view.hasKey && "(enregistrée)"}</span>
-          <input className="field" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={view.hasKey ? "Remplacer la clé" : "Colle ta clé"} />
-        </label>
-        <button className="button" disabled={!key.trim() || view.demo}>Enregistrer</button>
-      </form>
-      {status && <p className="hint">{status}</p>}
-      <button className="button plain" onClick={() => void api.open("https://twelvedata.com/register")}>Obtenir une clé gratuite</button>
-      <label className="input">
-        <span>Actualisation pendant la séance (toutes les heures en dehors)</span>
-        <select className="field" value={preferences.refreshMinutes} onChange={(e) => set("market.refreshMinutes", { int: Number(e.target.value) })}>
-          {[2, 5, 10, 15, 30].map((m) => <option key={m} value={m}>{m} minutes</option>)}
-        </select>
-      </label>
-      <p className="hint">Sans clé, l'app prend le dernier taux de la BCE.</p>
+    <Panel title="Données de marché" icon={TrendingUp} tint="sellable">
+      <Group title="Action suivie" footer="Le symbole, sur une place américaine et cotée en dollars, sert à lire le cours ; le nom, à chercher les actualités.">
+        <form className="inline-form" onSubmit={stock}>
+          <label className="input short"><span>Symbole</span><input className="field" value={symbol} onChange={(e) => setSymbol(e.target.value)} /></label>
+          <label className="input"><span>Nom</span><input className="field" value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <button className="button" disabled={symbol === preferences.symbol && name === preferences.name}>Enregistrer</button>
+        </form>
+      </Group>
+      <Group title="Clé Twelve Data" footer="Elle sert à lire le cours et le taux €/$ en direct, et reste dans le trousseau de macOS. Sans clé, Vestora prend le dernier taux de la BCE.">
+        <form className="inline-form" onSubmit={saveKey}>
+          <label className="input">
+            <span>{view.hasKey ? "Une clé est enregistrée" : "Aucune clé enregistrée"}</span>
+            <input className="field" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={view.hasKey ? "Remplacer la clé" : "Colle ta clé"} />
+          </label>
+          <button className="button" disabled={!key.trim() || view.demo}>Enregistrer</button>
+        </form>
+        <button className="button link" onClick={() => void api.open("https://twelvedata.com/register")}>Créer une clé gratuite sur twelvedata.com</button>
+      </Group>
+      <Group title="Actualisation" footer="Toutes les heures en dehors de la séance. Chaque lecture consomme 2 des 800 crédits gratuits du jour.">
+        <Row label="Pendant la séance">
+          <select className="field" value={preferences.refreshMinutes} onChange={(e) => set("market.refreshMinutes", { int: Number(e.target.value) })}>
+            {[2, 5, 10, 15, 30].map((m) => <option key={m} value={m}>Toutes les {m} minutes</option>)}
+          </select>
+        </Row>
+        <Row label={`Dernier cours : ${view.dashboard.priceUsd ? show.usd(view.dashboard.priceUsd) : "aucun"}`}>
+          <button className="button" disabled={busy || view.demo} onClick={() => void read()}>{busy ? "Lecture…" : "Actualiser"}</button>
+        </Row>
+        {status && <p className="setting-footer" role="status">{status}</p>}
+      </Group>
     </Panel>
   );
 }
@@ -144,26 +272,43 @@ function Splits({ preferences, run }: { preferences: Preferences; run: ReturnTyp
   const [date, setDate] = useState("");
   const [ratio, setRatio] = useState("");
   const [note, setNote] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
 
+  const reset = () => {
+    setEditing(null);
+    setDate("");
+    setRatio("");
+    setNote("");
+  };
   const add = (event: FormEvent) => {
     event.preventDefault();
     const value = decimal(ratio);
     if (!date || !value) return;
-    void run({ kind: "saveSplit", id: null, date, ratio: value, note }, () => {
-      setDate("");
-      setRatio("");
-      setNote("");
-    });
+    void run({ kind: "saveSplit", id: editing, date, ratio: value, note }, reset);
   };
 
   return (
-    <Panel title="Opérations sur titres" icon={<SplitIcon size={15} />}>
+    <Panel title="Opérations sur titres" icon={SplitIcon} tint="holding">
+      {preferences.splits.length === 0 && <p className="setting-footer">Aucun split enregistré.</p>}
       {preferences.splits.map((split) => (
         <div key={split.id} className="row">
           <span>
             Split {show.plain(split.ratio)} pour 1
             <div className="small muted">Cotation ajustée à partir du {show.date(split.date)}{split.note && ` · ${split.note}`}</div>
           </span>
+          <span>
+          <button
+            className="icon-button"
+            title="Modifier"
+            onClick={() => {
+              setEditing(split.id);
+              setDate(split.date);
+              setRatio(split.ratio);
+              setNote(split.note);
+            }}
+          >
+            <Pencil size={14} />
+          </button>
           <button
             className="icon-button"
             title="Supprimer"
@@ -175,15 +320,17 @@ function Splits({ preferences, run }: { preferences: Preferences; run: ReturnTyp
           >
             <Trash2 size={14} />
           </button>
+          </span>
         </div>
       ))}
       <form className="inline-form" onSubmit={add}>
         <label className="input"><span>Premier jour de cotation ajustée</span><input className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label className="input"><span>Actions nouvelles pour une</span><input className="field" inputMode="decimal" value={ratio} onChange={(e) => setRatio(e.target.value)} /></label>
         <label className="input"><span>Note</span><input className="field" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-        <button className="button" disabled={!date || !decimal(ratio)}>Ajouter</button>
+        <button className="button" disabled={!date || !decimal(ratio)}>{editing ? "Enregistrer" : "Ajouter"}</button>
+        {editing && <button type="button" className="button plain" onClick={reset}>Annuler</button>}
       </form>
-      <p className="hint">Inutile si ton broker affiche déjà l'historique ajusté des splits.</p>
+      <p className="setting-footer">Inutile si ton broker affiche déjà l'historique ajusté des splits.</p>
     </Panel>
   );
 }
@@ -233,7 +380,8 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
 
   if (!state) return null;
   return (
-    <Panel title="Sauvegarde" icon={<Cloud size={15} />}>
+    <Panel title="Sauvegarde" icon={Cloud} tint="owned">
+      <Group title="Automatique" footer="Même chiffrement et même mot de passe que tes données. 30 sauvegardes sont gardées ; les plus anciennes vont à la corbeille.">
       <div className="row">
         <span>{state.icloud ? "iCloud Drive › Vestora" : state.folder}</span>
         <span>
@@ -241,17 +389,13 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
           {!state.icloud && <button className="button plain" onClick={() => void act(() => api.setBackupFolder(null))}>Revenir à iCloud Drive</button>}
         </span>
       </div>
-      <label className="check">
-        <input type="checkbox" checked={state.auto} onChange={(e) => void act(() => api.setBackup(e.target.checked))} />
-        Sauvegarder chaque jour, si les données ont changé
-      </label>
-      <p className="hint">
-        Même chiffrement et même mot de passe que tes données. 30 sauvegardes sont gardées ; les plus anciennes vont à la corbeille.
-      </p>
+      <Toggle label="Sauvegarder chaque jour, si les données ont changé" checked={state.auto} onChange={(on) => void act(() => api.setBackup(on))} />
       <div className="row">
         <span className="small muted">{state.lastAt ? `Dernière : ${when(state.lastAt)}` : "Aucune sauvegarde automatique pour l'instant."}</span>
         <button className="button" disabled={demo} onClick={() => void act(api.backupNow, "Sauvegarde écrite.")}>Sauvegarder maintenant</button>
       </div>
+      </Group>
+      {state.archives.length > 0 && <div className="setting-title">Dernières sauvegardes</div>}
       {state.archives.slice(0, 5).map((archive) => (
         <div key={archive.path} className="row">
           <span>{when(archive.at)}</span>
@@ -269,7 +413,10 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
         </form>
       )}
       {status && <p className="hint" role="status">{status}</p>}
-      <button className="button plain" onClick={() => void act(() => api.open(state.dataFolder))}>Afficher les données dans le Finder</button>
+      <Group title="Données sur ce Mac">
+        <p className="setting-path">{state.dataFolder.replace(/^\/Users\/[^/]+/, "~")}</p>
+        <button className="button" onClick={() => void act(() => api.open(state.dataFolder))}>Afficher dans le Finder</button>
+      </Group>
     </Panel>
   );
 }
@@ -277,52 +424,34 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
 function Updates() {
   const updater = useUpdater();
   const [auto, setAuto] = useState(autoCheck);
+  const [installed, setInstalled] = useState("");
+  useEffect(() => void getVersion().then(setInstalled), []);
   const busy = updater.status === "checking" || updater.status === "installing";
   return (
-    <Panel title="Mises à jour" icon={<Download size={15} />}>
-      <label className="check">
-        <input
-          type="checkbox"
+    <Panel title="Mises à jour" icon={Download} tint="sellable">
+      <Group footer={updatesEnabled ? "Rien ne s'installe sans ton accord." : "Désactivées en développement : seule l'app publiée se met à jour."}>
+        <Row label="Version installée"><span className="muted">{installed}</span></Row>
+        <Toggle
+          label="Chercher automatiquement, une fois par jour"
           checked={auto}
-          onChange={(e) => {
-            setAutoCheck(e.target.checked);
-            setAuto(e.target.checked);
+          onChange={(on) => {
+            setAutoCheck(on);
+            setAuto(on);
           }}
         />
-        Chercher automatiquement, une fois par jour
-      </label>
-      <div className="row">
-        <span className="small muted">
-          {updater.lastCheck ? `Dernière recherche : ${stamp.format(updater.lastCheck)}` : "Jamais cherché."}
-        </span>
-        <button className="button" disabled={busy || !updatesEnabled} onClick={() => void checkForUpdates()}>
-          {updater.status === "checking" ? "Recherche…" : "Rechercher maintenant"}
-        </button>
-      </div>
-      {updater.status === "upToDate" && <p role="status">Vestora est à jour.</p>}
-      {(updater.status === "available" || updater.status === "installing") && (
-        <button className="button primary" disabled={busy} onClick={() => void installUpdate()}>
-          {busy ? "Installation…" : `Installer la version ${updater.version} et relancer`}
-        </button>
-      )}
-      {updater.error && <p className="error" role="alert">{updater.error}</p>}
-      <p className="hint">
-        {updatesEnabled ? "Rien ne s'installe sans ton accord." : "Désactivé en développement : seule l'app publiée se met à jour."}
-      </p>
-    </Panel>
-  );
-}
-
-function About() {
-  const [version, setVersion] = useState("");
-  useEffect(() => void getVersion().then(setVersion), []);
-  return (
-    <Panel title="À propos" icon={<Info size={15} />}>
-      <strong>Vestora {version}</strong>
-      <p>Le suivi de tes RSU sur macOS : attributions, vestings et ventes, et ce qu'une vente coûterait en impôts en France.</p>
-      <p className="muted">Créé par Aervorn, avec l'aide de Claude.</p>
-      <p className="hint">Cours : Twelve Data. Taux de change : Frankfurter (BCE). Simulations indicatives : pas un conseil fiscal ni financier.</p>
-      <button className="button plain" onClick={() => void api.open("https://github.com/Aervorn/MacOS_Vestora")}>Code source sur GitHub</button>
+        <Row label={<span className="muted">{updater.lastCheck ? `Dernière recherche : ${stamp.format(updater.lastCheck)}` : "Jamais cherché."}</span>}>
+          <button className="button" disabled={busy || !updatesEnabled} onClick={() => void checkForUpdates()}>
+            {updater.status === "checking" ? "Recherche…" : "Rechercher maintenant"}
+          </button>
+        </Row>
+        {updater.status === "upToDate" && <p role="status">Vestora est à jour.</p>}
+        {(updater.status === "available" || updater.status === "installing") && (
+          <button className="button primary" disabled={busy} onClick={() => void installUpdate()}>
+            {busy ? "Installation…" : `Installer la version ${updater.version} et relancer`}
+          </button>
+        )}
+        {updater.error && <p className="error" role="alert">{updater.error}</p>}
+      </Group>
     </Panel>
   );
 }

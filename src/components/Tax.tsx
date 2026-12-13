@@ -11,14 +11,13 @@ import { Line, NumberField, PageHead, Panel, useScreen, type Run, type ScreenPro
 const pct = (value: string) => `${plain(value)} %`;
 const share = (ratio: string) => `${(Number(ratio) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
 
-export default function Tax({ today, format, masked, onMask, onEdited }: ScreenProps) {
+export default function Tax({ today, format, masked, onEdited }: ScreenProps) {
   const { data, setYear, failure, editor } = useScreen(taxApi.tax, onEdited);
   const [editing, setEditing] = useState(false);
 
   if (!data) {
     return (
       <main className="main">
-        <div className="titlebar" data-tauri-drag-region />
         {failure && <p className="error">{failure}</p>}
       </main>
     );
@@ -27,8 +26,7 @@ export default function Tax({ today, format, masked, onMask, onEdited }: ScreenP
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
-      <PageHead title={`Impôts sur les ventes de ${data.year}`} masked={masked} onMask={onMask} years={data.years} year={data.year} onYear={setYear} />
+      <PageHead years={data.years} year={data.year} onYear={setYear} />
       <p className="muted intro">Calcul à partir des valeurs du broker, de la situation du foyer et des paramètres de l'année.</p>
       {data.issues.length > 0 && (
         <div className="notice">
@@ -39,7 +37,7 @@ export default function Tax({ today, format, masked, onMask, onEdited }: ScreenP
 
       <Figures data={data} format={format} />
 
-      <div className="panels">
+      <div className="panels tax-panels">
         <Panel title={`Foyer fiscal ${data.year}`} icon={<Users size={16} />} tone="input">
           <HouseholdCard key={data.year} data={data} format={format} masked={masked} run={editor.run} />
         </Panel>

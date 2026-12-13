@@ -1,12 +1,14 @@
 import {
-  Calculator, ChartNoAxesColumn, HardDriveDownload, Layers, Lock, Newspaper, Receipt, Settings, SlidersHorizontal, TrendingUp, Users,
+  Calculator, ChartNoAxesColumn, Layers, Newspaper, Receipt, RefreshCw, Settings, SlidersHorizontal, TrendingUp, Users,
 } from "lucide-react";
-import { useUpdater } from "../updater";
+import { useEffect, useState } from "react";
+import { getVersion } from "@tauri-apps/api/app";
+import { api } from "../api";
+import { checkForUpdates, updatesEnabled, useUpdater } from "../updater";
 
 const HOUSEHOLD = [
   ["tax", "Fiscalité", Calculator],
   ["income", "Revenus", Users],
-  ["news", "Actualités", Newspaper],
 ] as const;
 
 export type Screen = "dashboard" | "frise" | "simulator" | "lots" | "sales" | "tax" | "income" | "news" | "settings";
@@ -15,6 +17,7 @@ const SCREENS = [
   ["dashboard", "Tableau de bord", ChartNoAxesColumn],
   ["frise", "Frise", TrendingUp],
   ["simulator", "Simulateur", SlidersHorizontal],
+  ["news", "Actualités", Newspaper],
 ] as const;
 
 const TABLES = [
@@ -24,14 +27,29 @@ const TABLES = [
 
 interface Props {
   demo: boolean;
+  grants: number;
+  lots: number;
   screen: Screen;
   onScreen: (screen: Screen) => void;
-  onClose: () => void;
-  onExport: () => void;
 }
 
-export default function Sidebar({ demo, screen, onScreen, onClose, onExport }: Props) {
+const count = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+
+export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props) {
   const updater = useUpdater();
+  const [version, setVersion] = useState("");
+  useEffect(() => void getVersion().then(setVersion), []);
+  const available = updater.status === "available" || updater.status === "installing";
+  const update = available
+    ? `Mise à jour ${updater.version}`
+    : updater.status === "checking"
+      ? "Recherche…"
+      : updater.status === "upToDate"
+        ? "Vestora est à jour"
+        : updatesEnabled
+          ? "Mises à jour"
+          : "Version";
+  const reveal = () => void api.backupState().then((state) => api.open(state.dataFolder));
   return (
     <nav className="sidebar" aria-label="Sections">
       <div className="titlebar" data-tauri-drag-region />
@@ -69,24 +87,26 @@ export default function Sidebar({ demo, screen, onScreen, onClose, onExport }: P
         </button>
       ))}
       <div className="sidebar-foot">
-        {updater.status === "available" && (
-          <button className="button primary" onClick={() => onScreen("settings")}>Version {updater.version} disponible</button>
-        )}
-        {demo && <div className="demo-note">Démonstration<br />Portefeuille et cours fictifs</div>}
-        {!demo && (
-          <button className="nav-item" onClick={onExport} title="Exporter une sauvegarde chiffrée">
-            <HardDriveDownload size={15} /> Exporter…
-          </button>
-        )}
         <button
           className={screen === "settings" ? "nav-item active" : "nav-item"}
           aria-current={screen === "settings" ? "page" : undefined}
           onClick={() => onScreen("settings")}
         >
-          <Settings size={15} /> Réglages
+          <Settings size={15} /> <span>Réglages</span> <kbd>⌘,</kbd>
         </button>
-        <button className="nav-item" onClick={onClose}>
-          <Lock size={15} /> {demo ? "Quitter la démonstration" : "Verrouiller"}
+        <button
+          className="nav-item"
+          onClick={() => (available ? onScreen("settings") : void checkForUpdates())}
+          disabled={!updatesEnabled}
+        >
+          {available ? <i className="update-dot" /> : <RefreshCw size={15} />} <span>{update}</span> <small>{version}</small>
+        </button>
+        <button className="foot-summary" onClick={reveal} title={demo ? "Portefeuille et cours fictifs" : "Afficher les données dans le Finder"} disabled={demo}>
+          <span className="foot-summary-badge">Ve</span>
+          <span className="foot-summary-text">
+            <strong>{demo ? "Démonstration" : "Vestora"}</strong>
+            <span>{demo ? "Données fictives" : `${count(grants, "attribution")} · ${count(lots, "lot")}`}</span>
+          </span>
         </button>
       </div>
     </nav>

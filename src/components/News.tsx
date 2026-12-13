@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Lock, RefreshCw } from "lucide-react";
 import { api, type NewsData, type NewsItem } from "../api";
 
-const AGES = [
+export const AGES = [
   [3, "3 jours"], [7, "1 semaine"], [14, "2 semaines"], [30, "1 mois"],
   [90, "3 mois"], [180, "6 mois"], [365, "1 an"], [0, "Sans limite"],
 ] as const;
@@ -49,9 +49,8 @@ export default function News({ maxAge, onMaxAge }: { maxAge: number; onMaxAge: (
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
       <div className="page-head">
-        <h1 className="page-title">Actualités {data?.symbol}</h1>
+        {data?.symbol && <strong>{data.symbol}</strong>}
         {data?.updatedAt && <span className="muted small">Mis à jour à {time.format(data.updatedAt * 1000)}</span>}
         <button className="button" onClick={() => void load(true)} disabled={busy}>
           <RefreshCw size={14} className={busy ? "spin" : undefined} /> Actualiser

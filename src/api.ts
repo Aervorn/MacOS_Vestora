@@ -50,6 +50,7 @@ export interface ChartPoint {
 }
 
 export interface Dashboard {
+  lots: number;
   today: string;
   symbol: string | null;
   company: string | null;
@@ -292,6 +293,8 @@ export const api = {
   verification: (options: VerificationOptions) => invoke<Verification>("verification", { options }),
   replaceReferences: (options: VerificationOptions, dates: string[], scope: Scope) =>
     invoke<Imported<number>>("replace_references", { options, dates, scope }),
+  intraday: (range: "1d" | "1w") => invoke<ChartPoint[]>("intraday", { range }),
+  setTouchId: (password: string | null) => invoke<void>("set_touch_id", { password }),
   workshop: (settings: WorkshopSettings) => invoke<Workshop | null>("workshop", { settings }),
   status: () => invoke<{ hasArchive: boolean; hasKey: boolean; canTouchId: boolean; touchId: boolean }>("status"),
   importArchive: (path: string, password: string, touchId: boolean) =>

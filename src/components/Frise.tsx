@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Eye, EyeOff, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { api, type Dashboard, type DotState, type FriseData } from "../api";
 import * as show from "../format";
+import { axisPrice, priceTicks } from "./PriceChart";
 
 const month = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 const short = new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -18,12 +19,10 @@ const STATES: Record<DotState, string> = {
 interface Props {
   data: Dashboard;
   format: show.Format;
-  masked: boolean;
-  onMask: () => void;
   onSimulate: () => void;
 }
 
-export default function Frise({ data, format, masked, onMask, onSimulate }: Props) {
+export default function Frise({ data, format, onSimulate }: Props) {
   const [frise, setFrise] = useState<FriseData | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [observed, setObserved] = useState<number | null>(null);
@@ -45,20 +44,19 @@ export default function Frise({ data, format, masked, onMask, onSimulate }: Prop
     if (!points.length) return null;
     const values = points.map((p) => Number(p.close));
     const now = Number(data.priceUsd ?? values[values.length - 1]);
-    const low = Math.min(...values, now);
-    const high = Math.max(...values, now);
+    const ticks = priceTicks(Math.min(...values, now), Math.max(...values, now));
+    const low = ticks[0];
+    const high = ticks[ticks.length - 1];
     const x = (m: number) => (m / frise.months) * 1000;
-    const y = (v: number) => 90 - ((v - low) / (high - low || 1)) * 80;
+    const y = (v: number) => 100 - ((v - low) / (high - low)) * 100;
     const line = points.map((p, i) => `${i ? "L" : "M"}${x(at(p.date)).toFixed(1)} ${y(Number(p.close)).toFixed(1)}`).join(" ");
     const last = x(at(data.today));
-    return { line, ahead: `M${last.toFixed(1)} ${y(now).toFixed(1)} L1000 ${y(now).toFixed(1)}` };
+    return { line, ticks: ticks.map((value) => ({ value, y: y(value) })), ahead: `M${last.toFixed(1)} ${y(now).toFixed(1)} L1000 ${y(now).toFixed(1)}` };
   }, [frise, data]);
 
   if (!frise) {
     return (
       <main className="main">
-        <div className="titlebar" data-tauri-drag-region />
-        <h1 className="page-title">Ma frise</h1>
         {loaded && <p className="muted">Ajoute tes lots pour voir la frise.</p>}
       </main>
     );
@@ -95,18 +93,13 @@ export default function Frise({ data, format, masked, onMask, onSimulate }: Prop
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
       <div className="page-head">
-        <h1 className="page-title">Ma frise</h1>
         {data.priceUsd && (
           <span>
             {data.symbol} <strong>{show.usd(data.priceUsd)}</strong>{" "}
             {data.changeRatio && <span className={Number(data.changeRatio) >= 0 ? "up" : "down"}>{show.percent(data.changeRatio)}</span>}
           </span>
         )}
-        <button className="icon-button" onClick={onMask} title={masked ? "Afficher les montants" : "Masquer les montants"}>
-          {masked ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
       </div>
 
       <section className="frise-cards" aria-label="Situation à la date choisie">
@@ -126,16 +119,30 @@ export default function Frise({ data, format, masked, onMask, onSimulate }: Prop
 
       <section className="card frise-board">
         {curve && (
-          <div className="frise-row">
-            <div className="frise-label">Cours ($)<small>au-delà : cours d'aujourd'hui, pas une prévision</small></div>
-            <div className="frise-track curve">
-              <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Cours de l'action, puis supposé constant">
-                <path d={curve.line} />
-                <path d={curve.ahead} className="ahead" />
-              </svg>
-              {cursor}
+          <>
+            <div className="frise-row price">
+              <div className="frise-label">
+                <span>Cours ($)<small>au-delà : cours d'aujourd'hui, pas une prévision</small></span>
+                <span className="price-ticks" aria-hidden="true">
+                  {curve.ticks.map((t) => <span key={t.value} style={{ top: `${t.y}%` }}>{axisPrice.format(t.value)} $</span>)}
+                </span>
+              </div>
+              <div className="frise-track curve">
+                <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Cours de l'action, puis supposé constant">
+                  <path className="grid" d={curve.ticks.map((t) => `M0 ${t.y}H1000`).join(" ")} />
+                  <path d={curve.line} />
+                  <path d={curve.ahead} className="ahead" />
+                </svg>
+                {cursor}
+              </div>
             </div>
-          </div>
+            <div className="frise-row">
+              <div className="frise-label" />
+              <div className="frise-track price-years" aria-hidden="true">
+                {frise.years.map(([at, year]) => <span key={year} style={{ left: pct(at) }}>{year}</span>)}
+              </div>
+            </div>
+          </>
         )}
         {frise.lanes.map((lane, i) => (
           <div key={i} className="frise-row">
@@ -148,7 +155,7 @@ export default function Frise({ data, format, masked, onMask, onSimulate }: Prop
                 return (
                   <button
                     key={j}
-                    className={`dot dot-${status} ${lot.large ? "large" : ""}`}
+                    className={`frise-dot dot-${status} ${lot.large ? "large" : ""}`}
                     style={{ "--at": pct(lot.at) } as CSSProperties}
                     aria-pressed={shown?.[0] === i && shown[1] === j}
                     aria-label={`${show.date(lot.date)} : ${format.qty(lot.shares)} actions, ${STATES[status]}`}
@@ -207,10 +214,10 @@ export default function Frise({ data, format, masked, onMask, onSimulate }: Prop
       </section>
 
       <div className="frise-legend small muted">
-        <span><i className="dot dot-sellable" /> cessible</span>
-        <span><i className="dot dot-holding" /> en conservation</span>
-        <span><i className="dot dot-upcoming" /> à venir</span>
-        <span><i className="dot dot-sold" /> déjà vendu</span>
+        <span><i className="frise-dot dot-sellable" /> cessible</span>
+        <span><i className="frise-dot dot-holding" /> en conservation</span>
+        <span><i className="frise-dot dot-upcoming" /> à venir</span>
+        <span><i className="frise-dot dot-sold" /> déjà vendu</span>
       </div>
     </main>
   );

@@ -6,12 +6,14 @@ mod imports;
 #[cfg(target_os = "macos")]
 mod mac;
 mod market;
+mod menu;
 mod menubar;
 mod news;
 #[cfg(target_os = "macos")]
 mod pdf;
 mod store;
 mod taxes;
+mod window_frame;
 
 use chrono::{Local, NaiveDate, Utc};
 use rust_decimal::Decimal;
@@ -29,7 +31,7 @@ use vestora_core::frise::{self, Frise};
 use vestora_core::registers::{self, Candidate, Registers};
 use vestora_core::settings::{self, Preferences};
 use vestora_core::verification::{Prices, Rates};
-use vestora_core::{demo, market::PricePoint, market::Quote};
+use vestora_core::{demo, market::IntradayPoint, market::PricePoint, market::Quote};
 
 /// Dernières valeurs lues, gardées sur le Mac pour l'affichage au lancement.
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -49,6 +51,8 @@ struct Session {
     /// Vide en démonstration : rien n'est alors écrit.
     password: Option<String>,
     news: Option<news::News>,
+    /// Cours intrajournaliers par symbole et intervalle, avec l'heure de lecture.
+    intraday: HashMap<(String, u32), (i64, Vec<IntradayPoint>)>,
 }
 
 /// Ce que la barre des menus affiche, gardé même verrouillé (sauf tes montants).
@@ -212,6 +216,7 @@ fn load(app: &AppHandle, state: &App, data: &[u8], password: &str) -> Result<Vie
         references: None,
         password: Some(password.to_string()),
         news: None,
+        intraday: HashMap::new(),
     };
     let result = view(&session, Vec::new())?;
     remember_last(app, &session);
@@ -275,6 +280,18 @@ fn unlock_touch_id(app: AppHandle, state: State<'_, App>) -> Result<View, String
     authenticate()?;
     let data = read_data(&app)?;
     load(&app, &state, &data, &password)
+}
+
+/// Active Touch ID (le mot de passe est vérifié sur les données avant d'être rangé) ou le retire.
+#[tauri::command(async)]
+fn set_touch_id(app: AppHandle, password: Option<String>) -> Result<(), String> {
+    match password {
+        Some(password) => {
+            backup::open(&read_data(&app)?, &password).map_err(|e| e.to_string())?;
+            store::save_password(&password)
+        }
+        None => store::forget_password(),
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -435,6 +452,7 @@ fn open_demo(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
         references: None,
         password: None,
         news: None,
+        intraday: HashMap::new(),
     };
     let result = view(&session, Vec::new())?;
     remember_last(&app, &session);
@@ -502,6 +520,56 @@ fn refresh(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
     }
     remember_last(&app, session);
     view(session, errors)
+}
+
+/// Cours du graphique sur 1 jour (« 1d ») ou 1 semaine (« 1w »), relus à l'intervalle
+/// d'actualisation pendant la séance, toutes les heures sinon.
+#[tauri::command(async)]
+fn intraday(
+    app: AppHandle,
+    state: State<'_, App>,
+    range: String,
+) -> Result<Vec<IntradayPoint>, String> {
+    // Une séance de 6 h 30, ou cinq séances.
+    let (step, count) = match range.as_str() {
+        "1d" => (5, 78),
+        "1w" => (30, 65),
+        _ => return Err("Période inconnue.".into()),
+    };
+    let minutes = {
+        let last = app.state::<App>();
+        let last = last.last.lock().expect("barre");
+        if last.market_open == Some(true) {
+            last.refresh_minutes
+        } else {
+            60
+        }
+    };
+    let now = Utc::now().timestamp();
+    // Le verrou n'est pas gardé pendant l'appel réseau.
+    let symbol = {
+        let guard = state.session.lock().expect("session");
+        let session = guard.as_ref().ok_or(CLOSED)?;
+        if session.password.is_none() {
+            return Ok(demo::intraday(Local::now().date_naive(), step, count));
+        }
+        let symbol = dashboard::symbol(&session.payload)
+            .ok_or("Cette sauvegarde n'indique pas l'action suivie.")?;
+        if let Some((at, points)) = session.intraday.get(&(symbol.clone(), step)) {
+            if now - at < minutes * 60 {
+                return Ok(points.clone());
+            }
+        }
+        symbol
+    };
+    let key = market::api_key().ok_or("Ajoute ta clé Twelve Data pour suivre le cours.")?;
+    let points = market::intraday(&symbol, &key, &format!("{step}min"), count)?;
+    let mut guard = state.session.lock().expect("session");
+    let session = guard.as_mut().ok_or(CLOSED)?;
+    session
+        .intraday
+        .insert((symbol, step), (now, points.clone()));
+    Ok(points)
 }
 
 /// Vide tant que le cours ou le taux de change manque.
@@ -636,6 +704,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(App::default())
+        .on_menu_event(menu::on_event)
         .setup(|app| {
             let handle = app.handle().clone();
             // Avant tout déverrouillage, la barre des menus montre le dernier cours lu.
@@ -648,6 +717,12 @@ pub fn run() {
                 last.symbol = cache.symbol;
             }
             menubar::update(&handle);
+            if let Some(window) = app.get_webview_window("main") {
+                window_frame::remember(&window);
+            }
+            if cfg!(target_os = "macos") {
+                menu::install(&handle)?;
+            }
             #[cfg(target_os = "macos")]
             {
                 let handle = handle.clone();
@@ -667,6 +742,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            intraday,
             taxes::income_screen,
             taxes::tax_screen,
             taxes::read_declaration,
@@ -683,6 +759,7 @@ pub fn run() {
             import_archive,
             unlock,
             unlock_touch_id,
+            set_touch_id,
             registers,
             edit,
             candidates,

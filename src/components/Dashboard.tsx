@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { api, type Figures, type View } from "../api";
 import * as show from "../format";
 import PriceChart from "./PriceChart";
@@ -7,17 +7,14 @@ import PriceChart from "./PriceChart";
 interface Props {
   view: View;
   format: show.Format;
-  masked: boolean;
   refreshing: boolean;
-  onMask: () => void;
   onRefresh: () => void;
 }
 
-export default function Dashboard({ view, format, masked, refreshing, onMask, onRefresh }: Props) {
+export default function Dashboard({ view, format, refreshing, onRefresh }: Props) {
   const data = view.dashboard;
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
       <header className="card quote">
         <div>
           <div className="muted">{data.symbol ?? "Action"}</div>
@@ -37,10 +34,6 @@ export default function Dashboard({ view, format, masked, refreshing, onMask, on
               <RefreshCw size={15} />
             </button>
           )}
-          <button className="button" onClick={onMask} aria-pressed={masked}>
-            {masked ? <Eye size={14} /> : <EyeOff size={14} />}
-            {masked ? "Afficher les montants" : "Masquer les montants"}
-          </button>
         </div>
       </header>
 

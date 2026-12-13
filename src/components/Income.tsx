@@ -10,7 +10,7 @@ type Pending =
   | { kind: "declaration"; read: ReadDeclaration }
   | { kind: "notice"; year: number; notice: Notice };
 
-export default function Income({ format, masked, onMask, onEdited }: ScreenProps) {
+export default function Income({ format, masked, onEdited }: ScreenProps) {
   const { data, setYear, failure, editor } = useScreen(taxApi.income, onEdited);
   const [pending, setPending] = useState<Pending | null>(null);
   const [importError, setImportError] = useState("");
@@ -18,7 +18,6 @@ export default function Income({ format, masked, onMask, onEdited }: ScreenProps
   if (!data) {
     return (
       <main className="main">
-        <div className="titlebar" data-tauri-drag-region />
         {failure && <p className="error">{failure}</p>}
       </main>
     );
@@ -47,8 +46,7 @@ export default function Income({ format, masked, onMask, onEdited }: ScreenProps
 
   return (
     <main className="main">
-      <div className="titlebar" data-tauri-drag-region />
-      <PageHead title={`Revenus du foyer ${data.year}`} masked={masked} onMask={onMask} years={data.years} year={data.year} onYear={setYear} />
+      <PageHead years={data.years} year={data.year} onYear={setYear} />
       <p className="muted intro">
         Les cases de ta déclaration, hors ventes d'actions : l'app calcule elle-même les abattements, réductions et
         crédits qu'elles donnent.
