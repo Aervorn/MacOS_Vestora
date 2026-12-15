@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type Dashboard, type LotOrder, type Workshop, type WorkshopSettings } from "../api";
 import * as show from "../format";
 import { priceTicks } from "./PriceChart";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 const ORDERS: [LotOrder, string][] = [
   ["old", "Plus anciens d'abord"],

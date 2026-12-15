@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { api, type Figures, type View } from "../api";
 import * as show from "../format";
 import PriceChart from "./PriceChart";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 interface Props {
   view: View;

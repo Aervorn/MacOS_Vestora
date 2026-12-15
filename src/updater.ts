@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { errorText } from "./errors";
+import { errorText } from "aervorn-ui";
 
 export interface UpdaterState {
   status: "idle" | "checking" | "upToDate" | "available" | "installing" | "error";

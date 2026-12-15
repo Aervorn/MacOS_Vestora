@@ -3,7 +3,7 @@ import { confirm } from "@tauri-apps/plugin-dialog";
 import { api, type Check, type Edited, type Reference, type Scope, type Verification } from "../api";
 import * as show from "../format";
 import { decimal, Field, Modal } from "./Form";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 const REFERENCES: Record<Reference, string> = {
   delivery: "Clôture de livraison (J à J+3)",

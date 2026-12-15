@@ -6,7 +6,7 @@ import * as show from "../format";
 import { decimal, shown, Field, Modal } from "./Form";
 import { EcbButton } from "./LotForms";
 import { useEditor } from "./useEditor";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 interface Props {
   registers: Registers;

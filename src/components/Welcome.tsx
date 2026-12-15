@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { confirm, open } from "@tauri-apps/plugin-dialog";
 import { Fingerprint } from "lucide-react";
 import { api, type View } from "../api";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view: View) => void }) {
   const [canTouchId, setCanTouchId] = useState(false);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { save } from "@tauri-apps/plugin-dialog";
-import { showToast, Toaster } from "./toast";
+import { showToast, Toaster } from "aervorn-ui";
 import { api, type Edited, type Registers, type View } from "./api";
 import { formatter } from "./format";
 import Welcome from "./components/Welcome";
@@ -19,7 +19,7 @@ import Settings from "./components/Settings";
 import { watchUpdates } from "./updater";
 import Toolbar from "./components/Toolbar";
 import About from "./components/About";
-import { errorText } from "./errors";
+import { errorText } from "aervorn-ui";
 
 const TITLES: Record<Screen, string> = {
   dashboard: "Tableau de bord",

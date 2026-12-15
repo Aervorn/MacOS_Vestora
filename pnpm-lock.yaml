@@ -20,6 +20,9 @@ importers:
       '@tauri-apps/plugin-updater':
         specifier: ^2.14.1
         version: 2.14.1
+      aervorn-ui:
+        specifier: github:Aervorn/aervorn-ui#v0.1.0
+        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba(react@19.3.1)
       lucide-react:
         specifier: ^1.79.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -389,6 +392,12 @@ packages:
         optional: true
       oxc-transform-react:
         optional: true
+
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba:
+    resolution: {gitHosted: true, integrity: sha512-vxFVLv9Lzv64Ofqju4FGAglR3F0dHI4EwiUql2Yv8SmaTOnmxYyWO69wroZmvpciv32s0M2fwbXrfsZtD7hsiA==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba}
+    version: 0.1.0
+    peerDependencies:
+      react: '>=18'
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -778,6 +787,10 @@ snapshots:
     dependencies:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.4.2
+
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/5fb4fe801c18154e5c2816278d7f250cc22da8ba(react@19.3.1):
+    dependencies:
+      react: 19.3.1
 
   csstype@3.2.4: {}
 

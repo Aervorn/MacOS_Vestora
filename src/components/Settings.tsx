@@ -4,14 +4,14 @@ import { getVersion } from "@tauri-apps/api/app";
 import { Cloud, Download, Newspaper, PanelTop, Pencil, Settings2, Split as SplitIcon, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
 import { api, type BackupState, type Edited, type Preferences, type SettingValue, type View } from "../api";
 import { AGES } from "./News";
-import { UpdateNotes } from "./UpdateNotes";
+import { UpdateNotes } from "aervorn-ui";
 import { applyFont, applyTheme, savedFont, savedTheme, THEMES, type ThemeChoice } from "../preferences";
 import { applyAppearance, savedAppearance, type Appearance } from "../appearance";
 import { decimal } from "./Form";
 import { useEditor } from "./useEditor";
 import * as show from "../format";
 import { autoCheck, checkForUpdates, installUpdate, setAutoCheck, updatesEnabled, useUpdater } from "../updater";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 interface Props {
   view: View;

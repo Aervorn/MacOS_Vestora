@@ -5,7 +5,7 @@ import { taxApi, type IncomeScreen, type Notice, type ProfileField, type ReadDec
 import { count, publicEur, type Format } from "../format";
 import { decimal, Modal } from "./Form";
 import { Line, NumberField, PageHead, Panel, useScreen, type Run, type ScreenProps } from "./Household";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 type Pending =
   | { kind: "declaration"; read: ReadDeclaration }

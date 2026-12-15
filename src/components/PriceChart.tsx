@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type ChartPoint } from "../api";
 import * as show from "../format";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 /* Mêmes périodes que l'app Swift. `months` : clôtures journalières (0 : tout l'historique). */
 const RANGES = [

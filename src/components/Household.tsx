@@ -4,7 +4,7 @@ import type { Change, Edited } from "../api";
 import { useEditor } from "./useEditor";
 import { decimal, shown } from "./Form";
 import type { Format } from "../format";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 export interface ScreenProps {
   today: string;

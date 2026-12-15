@@ -4,7 +4,7 @@ import {
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { api } from "../api";
-import { Keys } from "../Keys";
+import { Keys } from "aervorn-ui";
 import { checkForUpdates, updatesEnabled, useUpdater } from "../updater";
 
 const HOUSEHOLD = [

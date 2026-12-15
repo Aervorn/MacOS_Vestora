@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Lock, RefreshCw } from "lucide-react";
 import { api, type NewsData, type NewsItem } from "../api";
-import { errorText } from "../errors";
+import { errorText } from "aervorn-ui";
 
 export const AGES = [
   [3, "3 jours"], [7, "1 semaine"], [14, "2 semaines"], [30, "1 mois"],
