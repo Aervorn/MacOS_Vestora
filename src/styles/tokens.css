@@ -2,10 +2,6 @@
 @import "aervorn-ui/tokens.css";
 
 :root {
-  /* Écarts avec aervorn-ui, à résorber un jour */
-  --backdrop: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45));
-  --danger: light-dark(#d70015, #ff6961);
-
   --timeline-width: 320px;
   /* Statuts des actions */
   --sold: light-dark(#1f6fd6, #4d9bff);

@@ -21,8 +21,8 @@ importers:
         specifier: ^2.14.1
         version: 2.14.1
       aervorn-ui:
-        specifier: github:Aervorn/aervorn-ui#v0.1.1
-        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c(react@19.3.1)
+        specifier: github:Aervorn/aervorn-ui#v0.1.2
+        version: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/3310d87b3732b08b093d90492dad785faa2b6ff9(react@19.3.1)
       lucide-react:
         specifier: ^1.79.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -393,9 +393,9 @@ packages:
       oxc-transform-react:
         optional: true
 
-  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c:
-    resolution: {gitHosted: true, integrity: sha512-yugsgc0WZXC/bQXRliSOKDknRT+xfixQh8RH7HsnfbTfndAxpqWhDN3yht51o2IxA9crKVwKFRJ4H8uKo5TkCQ==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c}
-    version: 0.1.1
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/3310d87b3732b08b093d90492dad785faa2b6ff9:
+    resolution: {gitHosted: true, integrity: sha512-LF2LCwkL4BlLxnYdu9LipHeOl6EZXOjW6yoCc3cPcQd/jvFuI+X7/mEyFjp3sRjvICEw8rDMCg8k9NElWQOz5A==, tarball: https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/3310d87b3732b08b093d90492dad785faa2b6ff9}
+    version: 0.1.2
     peerDependencies:
       react: '>=18'
 
@@ -788,7 +788,7 @@ snapshots:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.4.2
 
-  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/e3f431ab01a7d42f790d6ba5eab37ea332a9777c(react@19.3.1):
+  aervorn-ui@https://codeload.github.com/Aervorn/aervorn-ui/tar.gz/3310d87b3732b08b093d90492dad785faa2b6ff9(react@19.3.1):
     dependencies:
       react: 19.3.1
 
