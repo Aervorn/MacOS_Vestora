@@ -4,24 +4,22 @@
     <title>Vestora</title>
     <link>https://github.com/Aervorn/MacOS_Vestora</link>
     <item>
-      <title>Vestora 0.2.0</title>
-      <pubDate>Sun, 13 Dec 2026 18:07:18 +0000</pubDate>
-      <sparkle:version>3</sparkle:version>
-      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+      <title>Vestora 0.3.0</title>
+      <pubDate>Tue, 15 Dec 2026 12:57:07 +0000</pubDate>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Before updating from 0.1</b>: use Settings › Backup › Sauvegarder maintenant (back up now), then import that archive on the first launch of 0.2.</li>
-<li>Vestora is rewritten with Tauri, Rust and React, with a new interface: sidebar, toolbar and three-column settings.</li>
-<li>New <b>timeline</b> of vestings, shares becoming sellable and sales, in either order.</li>
-<li>Your data is now encrypted on disk, opened with your password or Touch ID.</li>
-<li>Charts with axes, sale cards of equal size and a reorganized Taxes view.</li>
-<li>The window comes back with its size and position.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Avant de mettre à jour depuis la 0.1</b> : fais Réglages › Sauvegarde › Sauvegarder maintenant, puis importe cette archive au premier lancement de la 0.2.</li>
-<li>Vestora est réécrite avec Tauri, Rust et React, avec une nouvelle interface : barre latérale, barre d'outils et réglages sur trois colonnes.</li>
-<li>Nouvelle <b>frise</b> des vestings, des cessibilités et des ventes, dans les deux sens.</li>
-<li>Tes données sont désormais chiffrées sur le disque, avec ton mot de passe ou Touch ID.</li>
-<li>Graphiques avec axes, cartes de ventes de même taille et vue Fiscalité réorganisée.</li>
-<li>La fenêtre retrouve sa taille et sa position à la réouverture.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.2.0/Vestora-0.2.0.dmg" type="application/octet-stream" sparkle:edSignature="voLTa9pzBrmfSUOKcREyvlZbhIwMtkZumq5WxPL0CFBYM6VAtBJs2DZ6KFYW9RcIaHAGNj85ljnXXhSqZsJrBg==" length="14080544" />
+      <description><![CDATA[<ul><li>A <b>shared look</b> with my other apps (Navloom, Nuvora, Flux, Glypho): same buttons, windows, About box, menus and colors.</li>
+<li><b>Color themes and font choice</b> in Settings: pick an accent color and any installed font, with a sample sentence underneath.</li>
+<li>Keyboard shortcuts are shown as keys (⌘ ,) in the sidebar.</li>
+<li><b>Updates</b>: the sidebar row shows a dot when a new version exists, and <b>update notes</b> show in the language of the app.</li>
+<li>Errors and confirmations are shown as a banner or a short toast instead of a system box.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Un <b>look commun</b> avec mes autres apps (Navloom, Nuvora, Flux, Glypho) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.</li>
+<li><b>Thèmes de couleur et choix de la police</b> dans les Réglages : choisis une couleur d'accent et n'importe quelle police installée, avec une phrase d'exemple dessous.</li>
+<li>Les raccourcis clavier s'affichent sous forme de touches (⌘ ,) dans la barre latérale.</li>
+<li><b>Mises à jour</b> : la ligne de la barre latérale affiche un point quand une nouvelle version existe, et les <b>notes de version</b> s'affichent dans la langue de l'app.</li>
+<li>Les erreurs et confirmations s'affichent dans un bandeau ou un court message plutôt que dans une boîte du système.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.3.0/Vestora-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="fSfHMPTJ7zXtVD1N4hsNnAKGZTwB0vn8GlGCTMQsd2sDWVJRoBcduDyM7IxtfS9fc25AOObvdvR+XpHtG/cgCw==" length="14147242" />
     </item>
   </channel>
 </rss>
