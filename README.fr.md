@@ -189,6 +189,13 @@ Vestora se met à jour toute seule : elle cherche une nouvelle version une fois 
 
 ## 📝 Historique des versions
 
+### 0.3.0
+- Un **look commun** avec mes autres apps (Navloom, Nuvora, Flux, Glypho) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.
+- **Thèmes de couleur et choix de la police** dans les Réglages : choisis une couleur d'accent et n'importe quelle police installée, avec une phrase d'exemple dessous.
+- Les raccourcis clavier s'affichent sous forme de touches (⌘ ,) dans la barre latérale.
+- **Mises à jour** : la ligne de la barre latérale affiche un point quand une nouvelle version existe, et les **notes de version** s'affichent dans la langue de l'app.
+- Les erreurs et confirmations s'affichent dans un bandeau ou un court message plutôt que dans une boîte du système.
+
 ### 0.2.0
 - **Avant de mettre à jour depuis la 0.1** : fais Réglages › Sauvegarde › Sauvegarder maintenant, puis importe cette archive au premier lancement de la 0.2.
 - Vestora est réécrite avec Tauri, Rust et React, avec une nouvelle interface : barre latérale, barre d'outils et réglages sur trois colonnes.

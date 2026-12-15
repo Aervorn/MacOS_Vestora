@@ -189,6 +189,13 @@ Vestora updates itself: it checks for a new version once a day and offers to ins
 
 ## 📝 Changelog
 
+### 0.3.0
+- A **shared look** with my other apps (Navloom, Nuvora, Flux, Glypho): same buttons, windows, About box, menus and colors.
+- **Color themes and font choice** in Settings: pick an accent color and any installed font, with a sample sentence underneath.
+- Keyboard shortcuts are shown as keys (⌘ ,) in the sidebar.
+- **Updates**: the sidebar row shows a dot when a new version exists, and **update notes** show in the language of the app.
+- Errors and confirmations are shown as a banner or a short toast instead of a system box.
+
 ### 0.2.0
 - **Before updating from 0.1**: use Settings › Backup › Sauvegarder maintenant (back up now), then import that archive on the first launch of 0.2.
 - Vestora is rewritten with Tauri, Rust and React, with a new interface: sidebar, toolbar and three-column settings.
