@@ -80,7 +80,7 @@ export default function Settings({ view, onEdited, onView }: Props) {
   const set = (key: string, value: SettingValue) => void editor.run({ kind: "setSetting", key, value });
 
   return (
-    <main className="main">
+    <main className="main settings-main">
       {editor.error && <div className="notice" role="alert">{editor.error}</div>}
       {preferences && (
         <div className="settings">
