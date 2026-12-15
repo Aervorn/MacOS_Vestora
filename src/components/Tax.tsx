@@ -7,6 +7,7 @@ import { taxApi, type ProfileField, type Rules, type RulesInput, type TaxScreen 
 import { date, plain, publicEur, usd, type Format } from "../format";
 import { decimal, Field, Modal, shown } from "./Form";
 import { Line, NumberField, PageHead, Panel, useScreen, type Run, type ScreenProps } from "./Household";
+import { errorText } from "../errors";
 
 const pct = (value: string) => `${plain(value)} %`;
 const share = (ratio: string) => `${(Number(ratio) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
@@ -434,7 +435,7 @@ function RulesForm({ year, initial, defaults, error, busy, onCancel, onSave }: {
           : `Barème officiel des revenus ${year} : ${summary}.`,
       );
     } catch (e) {
-      setMessage(String(e));
+      setMessage(errorText(e));
     } finally {
       setChecking(false);
     }

@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { api, type Figures, type View } from "../api";
 import * as show from "../format";
 import PriceChart from "./PriceChart";
+import { errorText } from "../errors";
 
 interface Props {
   view: View;
@@ -148,7 +149,7 @@ function ApiKeyForm({ onSaved }: { onSaved: () => void }) {
       setKey("");
       onSaved();
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
     }
   };
   return (

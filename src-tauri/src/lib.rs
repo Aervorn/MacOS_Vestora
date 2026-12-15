@@ -6,6 +6,7 @@ mod imports;
 #[cfg(target_os = "macos")]
 mod mac;
 mod market;
+mod fonts;
 mod menu;
 mod menubar;
 mod news;
@@ -638,6 +639,15 @@ fn preferences(state: State<'_, App>) -> Result<Preferences, String> {
     Ok(settings::read(&session.payload, &Local))
 }
 
+/// Familles de polices installées sur le Mac, pour le réglage de la police de l'interface
+#[tauri::command]
+async fn font_families(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let dirs = fonts::font_dirs(&home);
+    // Quelques centaines de fichiers : hors du fil principal
+    tauri::async_runtime::spawn_blocking(move || fonts::families(&dirs)).await.map_err(|e| e.to_string())
+}
+
 /// Les montants masqués le sont aussi dans la barre des menus.
 #[tauri::command]
 fn set_masked(app: AppHandle, masked: bool) {
@@ -766,6 +776,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             intraday,
+            font_families,
             taxes::income_screen,
             taxes::tax_screen,
             taxes::read_declaration,

@@ -3,6 +3,7 @@ import { confirm } from "@tauri-apps/plugin-dialog";
 import { api, type Check, type Edited, type Reference, type Scope, type Verification } from "../api";
 import * as show from "../format";
 import { decimal, Field, Modal } from "./Form";
+import { errorText } from "../errors";
 
 const REFERENCES: Record<Reference, string> = {
   delivery: "Clôture de livraison (J à J+3)",
@@ -50,7 +51,7 @@ export default function Verify({ onEdited, onClose }: Props) {
   );
 
   useEffect(() => {
-    api.loadReferences().then(setNotes).catch((e) => setError(String(e)));
+    api.loadReferences().then(setNotes).catch((e) => setError(errorText(e)));
   }, []);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function Verify({ onEdited, onClose }: Props) {
     }
     if (notes === null) return;
     let current = true;
-    api.verification(options()).then((value) => current && setReport(value)).catch((e) => setError(String(e)));
+    api.verification(options()).then((value) => current && setReport(value)).catch((e) => setError(errorText(e)));
     return () => {
       current = false;
     };
@@ -75,7 +76,7 @@ export default function Verify({ onEdited, onClose }: Props) {
       onEdited(done.edited);
       setReplaced((n) => n + done.report);
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }

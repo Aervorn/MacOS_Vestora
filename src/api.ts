@@ -285,6 +285,7 @@ export interface Imported<T> {
 }
 
 export const api = {
+  fontFamilies: () => invoke<string[]>("font_families"),
   previewCalendar: (path: string) => invoke<CalendarPreview>("preview_calendar", { path }),
   importCalendar: (path: string) => invoke<Imported<ImportReport>>("import_calendar", { path }),
   previewPrices: (path: string) => invoke<PricePreview>("preview_prices", { path }),

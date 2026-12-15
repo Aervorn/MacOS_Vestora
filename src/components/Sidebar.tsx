@@ -4,6 +4,7 @@ import {
 import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { api } from "../api";
+import { Keys } from "../Keys";
 import { checkForUpdates, updatesEnabled, useUpdater } from "../updater";
 
 const HOUSEHOLD = [
@@ -53,7 +54,8 @@ export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props)
   return (
     <nav className="sidebar" aria-label="Sections">
       <div className="titlebar" data-tauri-drag-region />
-      <div className="app-name">Vestora</div>
+      <div className="sidebar-list">
+      <div className="nav-title">Portefeuille</div>
       {SCREENS.map(([id, label, Icon]) => (
         <button
           key={id}
@@ -86,20 +88,23 @@ export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props)
           <Icon size={15} /> {label}
         </button>
       ))}
+      </div>
       <div className="sidebar-foot">
         <button
           className={screen === "settings" ? "nav-item active" : "nav-item"}
           aria-current={screen === "settings" ? "page" : undefined}
           onClick={() => onScreen("settings")}
         >
-          <Settings size={15} /> <span>Réglages</span> <kbd>⌘,</kbd>
+          <Settings size={15} /> <span>Réglages</span> <Keys combo="⌘," />
         </button>
         <button
-          className="nav-item"
+          className={available ? "nav-item update" : "nav-item"}
           onClick={() => (available ? onScreen("settings") : void checkForUpdates())}
           disabled={!updatesEnabled}
+          title={version ? `Version ${version}` : undefined}
         >
-          {available ? <i className="update-dot" /> : <RefreshCw size={15} />} <span>{update}</span> <small>{version}</small>
+          {available ? <i className="update-dot" /> : <RefreshCw size={15} />} <span>{update}</span>
+          {!available && <small>{version}</small>}
         </button>
         <button className="foot-summary" onClick={reveal} title={demo ? "Portefeuille et cours fictifs" : "Afficher les données dans le Finder"} disabled={demo}>
           <span className="foot-summary-badge">Ve</span>

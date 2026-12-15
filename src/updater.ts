@@ -3,10 +3,13 @@
 import { useSyncExternalStore } from "react";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { errorText } from "./errors";
 
 export interface UpdaterState {
   status: "idle" | "checking" | "upToDate" | "available" | "installing" | "error";
   version: string | null;
+  /** Notes de version de la mise à jour proposée (deux langues, voir notes.ts) */
+  notes: string | null;
   error: string | null;
   lastCheck: number | null;
 }
@@ -18,7 +21,7 @@ export const updatesEnabled = !import.meta.env.DEV;
 export const autoCheck = () => localStorage.getItem(AUTO) !== "no";
 export const setAutoCheck = (on: boolean) => localStorage.setItem(AUTO, on ? "yes" : "no");
 
-let state: UpdaterState = { status: "idle", version: null, error: null, lastCheck: Number(localStorage.getItem(LAST)) || null };
+let state: UpdaterState = { status: "idle", version: null, notes: null, error: null, lastCheck: Number(localStorage.getItem(LAST)) || null };
 const listeners = new Set<() => void>();
 const set = (next: Partial<UpdaterState>) => {
   state = { ...state, ...next };
@@ -43,9 +46,9 @@ export async function checkForUpdates(quiet = false) {
     pending = await check();
     const now = Date.now();
     localStorage.setItem(LAST, String(now));
-    set({ status: pending ? "available" : "upToDate", version: pending?.version ?? null, lastCheck: now });
+    set({ status: pending ? "available" : "upToDate", version: pending?.version ?? null, notes: pending?.body ?? null, lastCheck: now });
   } catch (e) {
-    set(quiet ? { status: "idle" } : { status: "error", error: String(e) });
+    set(quiet ? { status: "idle" } : { status: "error", error: errorText(e) });
   }
 }
 
@@ -56,7 +59,7 @@ export async function installUpdate() {
     await pending.downloadAndInstall();
     await relaunch();
   } catch (e) {
-    set({ status: "error", error: String(e) });
+    set({ status: "error", error: errorText(e) });
   }
 }
 

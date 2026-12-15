@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { message, save } from "@tauri-apps/plugin-dialog";
+import { save } from "@tauri-apps/plugin-dialog";
+import { showToast, Toaster } from "./toast";
 import { api, type Edited, type Registers, type View } from "./api";
 import { formatter } from "./format";
 import Welcome from "./components/Welcome";
@@ -18,6 +19,7 @@ import Settings from "./components/Settings";
 import { watchUpdates } from "./updater";
 import Toolbar from "./components/Toolbar";
 import About from "./components/About";
+import { errorText } from "./errors";
 
 const TITLES: Record<Screen, string> = {
   dashboard: "Tableau de bord",
@@ -74,7 +76,7 @@ export default function App() {
     try {
       setView(await api.refresh());
     } catch (error) {
-      setView((current) => current && { ...current, errors: [String(error)] });
+      setView((current) => current && { ...current, errors: [errorText(error)] });
     } finally {
       setRefreshing(false);
     }
@@ -149,9 +151,9 @@ export default function App() {
     if (!path) return;
     try {
       await api.exportArchive(path);
-      await message("Sauvegarde exportée, avec le même mot de passe.", { title: "Vestora" });
+      showToast("Sauvegarde exportée, avec le même mot de passe.");
     } catch (e) {
-      await message(String(e), { title: "Vestora", kind: "error" });
+      showToast(errorText(e));
     }
   };
 
@@ -210,6 +212,7 @@ export default function App() {
       </div>
       </div>
       {aboutDialog}
+      <Toaster />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type CalendarPreview, type Edited, type ImportReport, type PricePreview } from "../api";
 import * as show from "../format";
 import { Modal } from "./Form";
+import { errorText } from "../errors";
 
 interface Props {
   path: string;
@@ -21,7 +22,7 @@ function useImport<P, R>(
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    preview(path).then(setPlan).catch((e) => setError(String(e)));
+    preview(path).then(setPlan).catch((e) => setError(errorText(e)));
   }, [path, preview]);
   const run = async () => {
     setBusy(true);
@@ -31,7 +32,7 @@ function useImport<P, R>(
       onEdited(done.edited);
       setReport(done.report);
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }

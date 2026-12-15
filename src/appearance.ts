@@ -15,7 +15,8 @@ export function savedAppearance(): Appearance {
 }
 
 export function applyAppearance(appearance: Appearance) {
-  document.documentElement.style.colorScheme = appearance === "system" ? "light dark" : appearance;
+  if (appearance === "system") document.documentElement.removeAttribute("data-appearance");
+  else document.documentElement.setAttribute("data-appearance", appearance);
   // Boutons de la fenêtre et dialogues de macOS.
   void getCurrentWindow()
     .setTheme(appearance === "system" ? null : appearance)

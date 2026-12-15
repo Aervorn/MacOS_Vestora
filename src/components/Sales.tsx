@@ -6,6 +6,7 @@ import * as show from "../format";
 import { decimal, shown, Field, Modal } from "./Form";
 import { EcbButton } from "./LotForms";
 import { useEditor } from "./useEditor";
+import { errorText } from "../errors";
 
 interface Props {
   registers: Registers;
@@ -159,7 +160,7 @@ function SaleForm({ sale, broker: lastBroker, today, format, error, busy, onSubm
   useEffect(() => {
     let current = true;
     if (date) {
-      api.candidates(date, sale?.id ?? null).then((list) => current && setCandidates(list)).catch((e) => setLocalError(String(e)));
+      api.candidates(date, sale?.id ?? null).then((list) => current && setCandidates(list)).catch((e) => setLocalError(errorText(e)));
     }
     return () => {
       current = false;
@@ -173,7 +174,7 @@ function SaleForm({ sale, broker: lastBroker, today, format, error, busy, onSubm
       const shares = await api.allocate(value, date, sale?.id ?? null);
       setQuantities(Object.fromEntries(Object.entries(shares).map(([id, q]) => [id, shown(q)])));
     } catch (e) {
-      setLocalError(String(e));
+      setLocalError(errorText(e));
     }
   };
 

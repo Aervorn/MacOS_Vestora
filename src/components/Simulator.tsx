@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type Dashboard, type LotOrder, type Workshop, type WorkshopSettings } from "../api";
 import * as show from "../format";
 import { priceTicks } from "./PriceChart";
+import { errorText } from "../errors";
 
 const ORDERS: [LotOrder, string][] = [
   ["old", "Plus anciens d'abord"],
@@ -82,7 +83,7 @@ export default function Simulator({ data, format, masked }: Props) {
         setError("");
         setLoaded(true);
       })
-      .catch((e) => current && setError(String(e)));
+      .catch((e) => current && setError(errorText(e)));
     return () => {
       current = false;
     };

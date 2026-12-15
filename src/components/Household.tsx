@@ -4,6 +4,7 @@ import type { Change, Edited } from "../api";
 import { useEditor } from "./useEditor";
 import { decimal, shown } from "./Form";
 import type { Format } from "../format";
+import { errorText } from "../errors";
 
 export interface ScreenProps {
   today: string;
@@ -38,7 +39,7 @@ export function useScreen<T extends { year: number }>(
           setFailure("");
         }
       })
-      .catch((e) => current && setFailure(String(e)));
+      .catch((e) => current && setFailure(errorText(e)));
     return () => {
       current = false;
     };

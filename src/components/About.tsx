@@ -25,7 +25,7 @@ export default function About({ onClose }: { onClose: () => void }) {
         <p className="about-pitch">Le suivi de tes RSU : attributions, vestings, ventes, et ce qu'une vente coûterait en impôts en France.</p>
         <div className="about-local">
           <strong><LaptopMinimalCheck size={14} /> Tes données restent sur ton Mac</strong>
-          <span>Chiffrées, sans compte ni télémétrie. La sauvegarde, chiffrée aussi, va dans le dossier de ton choix.</span>
+          <span>Chiffrées, sans compte ni télémétrie. Seuls les cours et les taux de change sont téléchargés. La sauvegarde, chiffrée aussi, va dans le dossier de ton choix.</span>
         </div>
         <div className="about-credits">
           <span>Créé par Aervorn, avec l'aide de Claude.</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type ChartPoint } from "../api";
 import * as show from "../format";
+import { errorText } from "../errors";
 
 /* Mêmes périodes que l'app Swift. `months` : clôtures journalières (0 : tout l'historique). */
 const RANGES = [
@@ -78,7 +79,7 @@ export default function PriceChart({ history, vests, today, name }: Props) {
     let stale = false;
     api.intraday(range).then(
       (points) => !stale && setSession({ range, points, error: null }),
-      (error) => !stale && setSession({ range, points: [], error: String(error) }),
+      (error) => !stale && setSession({ range, points: [], error: errorText(error) }),
     );
     return () => {
       stale = true;

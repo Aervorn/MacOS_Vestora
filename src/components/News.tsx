@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Lock, RefreshCw } from "lucide-react";
 import { api, type NewsData, type NewsItem } from "../api";
+import { errorText } from "../errors";
 
 export const AGES = [
   [3, "3 jours"], [7, "1 semaine"], [14, "2 semaines"], [30, "1 mois"],
@@ -30,7 +31,7 @@ export default function News({ maxAge, onMaxAge }: { maxAge: number; onMaxAge: (
     try {
       setData(await api.news(force));
     } catch (e) {
-      setData({ symbol: "", updatedAt: null, items: [], errors: [String(e)] });
+      setData({ symbol: "", updatedAt: null, items: [], errors: [errorText(e)] });
     } finally {
       setBusy(false);
     }

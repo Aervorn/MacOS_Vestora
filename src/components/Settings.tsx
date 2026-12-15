@@ -4,11 +4,14 @@ import { getVersion } from "@tauri-apps/api/app";
 import { Cloud, Download, Newspaper, PanelTop, Pencil, Settings2, Split as SplitIcon, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
 import { api, type BackupState, type Edited, type Preferences, type SettingValue, type View } from "../api";
 import { AGES } from "./News";
+import { UpdateNotes } from "./UpdateNotes";
+import { applyFont, applyTheme, savedFont, savedTheme, THEMES, type ThemeChoice } from "../preferences";
 import { applyAppearance, savedAppearance, type Appearance } from "../appearance";
 import { decimal } from "./Form";
 import { useEditor } from "./useEditor";
 import * as show from "../format";
 import { autoCheck, checkForUpdates, installUpdate, setAutoCheck, updatesEnabled, useUpdater } from "../updater";
+import { errorText } from "../errors";
 
 interface Props {
   view: View;
@@ -119,8 +122,24 @@ export default function Settings({ view, onEdited, onView }: Props) {
   );
 }
 
+const THEME_LABELS: Record<ThemeChoice, string> = {
+  system: "Couleur de macOS",
+  aurora: "Aurore",
+  ocean: "Océan",
+  forest: "Forêt",
+  sunset: "Crépuscule",
+  rose: "Rose",
+  graphite: "Graphite",
+};
+
 function General({ demo }: { demo: boolean }) {
   const [appearance, setAppearance] = useState<Appearance>(savedAppearance);
+  const [theme, setTheme] = useState<ThemeChoice>(savedTheme);
+  const [font, setFont] = useState(savedFont);
+  const [fonts, setFonts] = useState<string[]>([]);
+  useEffect(() => {
+    api.fontFamilies().then(setFonts).catch(() => setFonts([]));
+  }, []);
   const [access, setAccess] = useState({ canTouchId: false, touchId: false });
   const [asking, setAsking] = useState(false);
   const [password, setPassword] = useState("");
@@ -139,14 +158,14 @@ function General({ demo }: { demo: boolean }) {
       setPassword("");
       reload();
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
     }
   };
 
   return (
     <Panel title="Apparence et sécurité" icon={Settings2} tint="sold">
       <Group title="Apparence">
-        <Row label="Thème">
+        <Row label="Mode">
           <select
             className="field"
             value={appearance}
@@ -161,6 +180,39 @@ function General({ demo }: { demo: boolean }) {
             <option value="dark">Sombre</option>
           </select>
         </Row>
+        <Row label="Couleur">
+          <select
+            className="field"
+            value={theme}
+            onChange={(e) => {
+              const next = e.target.value as ThemeChoice;
+              setTheme(next);
+              applyTheme(next);
+            }}
+          >
+            {THEMES.map((id) => (
+              <option key={id} value={id}>
+                {THEME_LABELS[id]}
+              </option>
+            ))}
+          </select>
+        </Row>
+        <Row label="Police de l'interface">
+          <select
+            className="field font-input"
+            value={font}
+            onChange={(e) => {
+              setFont(e.target.value);
+              applyFont(e.target.value);
+            }}
+          >
+            <option value="">Police de macOS</option>
+            {(font && !fonts.includes(font) ? [font, ...fonts] : fonts).map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </select>
+        </Row>
+        <p className="font-preview">Portez ce vieux whisky au juge blond qui fume.</p>
       </Group>
       <Group title="Verrouillage" footer="Vestora se verrouille quand l'écran se verrouille ou que le Mac se met en veille. Le mot de passe reste toujours accepté.">
         {access.canTouchId ? (
@@ -217,7 +269,7 @@ function Market({ view, preferences, set, onView }: {
     try {
       onView(await api.refresh());
     } catch (e) {
-      setStatus(String(e));
+      setStatus(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -230,7 +282,7 @@ function Market({ view, preferences, set, onView }: {
       setStatus("Clé enregistrée dans le trousseau.");
       await read();
     } catch (e) {
-      setStatus(String(e));
+      setStatus(errorText(e));
     }
   };
 
@@ -342,7 +394,7 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
   const [password, setPassword] = useState("");
 
   const reload = useCallback(() => {
-    api.backupState().then(setState).catch((e) => setStatus(String(e)));
+    api.backupState().then(setState).catch((e) => setStatus(errorText(e)));
   }, []);
   useEffect(reload, [reload]);
 
@@ -353,7 +405,7 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
       setStatus(done);
       reload();
     } catch (e) {
-      setStatus(String(e));
+      setStatus(errorText(e));
     }
   };
 
@@ -445,6 +497,7 @@ function Updates() {
           </button>
         </Row>
         {updater.status === "upToDate" && <p role="status">Vestora est à jour.</p>}
+        {updater.status === "available" && <UpdateNotes notes={updater.notes} lang="fr" title="Nouveautés" />}
         {(updater.status === "available" || updater.status === "installing") && (
           <button className="button primary" disabled={busy} onClick={() => void installUpdate()}>
             {busy ? "Installation…" : `Installer la version ${updater.version} et relancer`}

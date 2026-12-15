@@ -5,6 +5,7 @@ import { taxApi, type IncomeScreen, type Notice, type ProfileField, type ReadDec
 import { count, publicEur, type Format } from "../format";
 import { decimal, Modal } from "./Form";
 import { Line, NumberField, PageHead, Panel, useScreen, type Run, type ScreenProps } from "./Household";
+import { errorText } from "../errors";
 
 type Pending =
   | { kind: "declaration"; read: ReadDeclaration }
@@ -35,7 +36,7 @@ export default function Income({ format, masked, onEdited }: ScreenProps) {
           : { kind, ...(await taxApi.readNotice(path, data.year)) },
       );
     } catch (e) {
-      setImportError(String(e));
+      setImportError(errorText(e));
     }
   };
 

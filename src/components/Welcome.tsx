@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { confirm, open } from "@tauri-apps/plugin-dialog";
 import { Fingerprint } from "lucide-react";
 import { api, type View } from "../api";
+import { errorText } from "../errors";
 
 export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view: View) => void }) {
   const [canTouchId, setCanTouchId] = useState(false);
@@ -23,7 +24,7 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
     try {
       onOpen(await action());
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
       setBusy(false);
     }
   };
@@ -42,7 +43,7 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
           void run(api.unlockTouchId);
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(errorText(e)));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = async () => {

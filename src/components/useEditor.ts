@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { api, type Change, type Edited } from "../api";
+import { errorText } from "../errors";
 
 /** Envoie un changement à Rust ; le formulaire ne se ferme que s'il a été enregistré. */
 export function useEditor(onEdited: (edited: Edited) => void) {
@@ -13,7 +14,7 @@ export function useEditor(onEdited: (edited: Edited) => void) {
         onEdited(await api.edit(change));
         done?.();
       } catch (e) {
-        setError(String(e));
+        setError(errorText(e));
       } finally {
         setBusy(false);
       }
