@@ -38,8 +38,12 @@ export default function Frise({ data, format, onSimulate }: Props) {
   /* Cours passé, puis le cours du jour prolongé en pointillés. */
   const curve = useMemo(() => {
     if (!frise) return null;
-    const start = Date.parse(frise.start);
-    const at = (day: string) => (Date.parse(day) - start) / (30.4375 * 86_400_000);
+    // En mois depuis le début, comme les lots et les ventes placés par Rust.
+    const [startYear, startMonth] = frise.start.split("-").map(Number);
+    const at = (day: string) => {
+      const [y, m, d] = day.split("-").map(Number);
+      return (y - startYear) * 12 + m - startMonth + (d - 1) / 31;
+    };
     const points = data.history.filter((p) => p.date >= frise.start);
     if (!points.length) return null;
     const values = points.map((p) => Number(p.close));
@@ -77,7 +81,7 @@ export default function Frise({ data, format, onSimulate }: Props) {
     const lane = frise.lanes[shown[0]];
     const lot = lane.lots[shown[1]];
     title = `Vesting de ${format.qty(lot.shares)} actions, ${monthOf(lot.date)}`;
-    detail = `Attribution n° ${lane.number} · ${STATES[state.lots[shown[0]][shown[1]]]} à la date observée · cessible dès ${monthOf(lot.sellableFrom)}`;
+    detail = `${lane.number ? `Attribution n° ${lane.number}` : `Attribution du ${show.date(lane.granted)}`} · ${STATES[state.lots[shown[0]][shown[1]]]} à la date observée · cessible dès ${monthOf(lot.sellableFrom)}`;
   } else if (next) {
     const lot = frise.lanes[next.lane].lots[next.lot];
     title = `Prochaine échéance : vesting de ${format.qty(lot.shares)} actions le ${show.date(lot.date)}`;
@@ -146,7 +150,7 @@ export default function Frise({ data, format, onSimulate }: Props) {
         )}
         {frise.lanes.map((lane, i) => (
           <div key={i} className="frise-row">
-            <div className="frise-label">N° {lane.number}<small>attribuée en {monthOf(lane.granted)}</small></div>
+            <div className="frise-label">{lane.number ? `N° ${lane.number}` : "Attribution"}<small>attribuée en {monthOf(lane.granted)}</small></div>
             <div className="frise-track">
               <span className="lane-bar" style={{ left: pct(lane.from), width: pct(lane.to - lane.from) }} />
               {cursor}

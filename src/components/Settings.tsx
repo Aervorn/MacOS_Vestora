@@ -4,13 +4,13 @@ import { getVersion } from "@tauri-apps/api/app";
 import { Cloud, Download, Newspaper, PanelTop, Pencil, Settings2, Split as SplitIcon, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
 import { api, type BackupState, type Edited, type Preferences, type SettingValue, type View } from "../api";
 import { AGES } from "./News";
-import { UpdateNotes } from "aervorn-ui";
 import { applyFont, applyTheme, savedFont, savedTheme, THEMES, type ThemeChoice } from "../preferences";
 import { applyAppearance, savedAppearance, type Appearance } from "../appearance";
 import { decimal } from "./Form";
+import Segmented from "./Segmented";
 import { useEditor } from "./useEditor";
 import * as show from "../format";
-import { autoCheck, checkForUpdates, installUpdate, setAutoCheck, updatesEnabled, useUpdater } from "../updater";
+import { autoCheck, checkForUpdates, openUpdate, setAutoCheck, updatesEnabled, useUpdater } from "../updater";
 import { errorText } from "aervorn-ui";
 
 interface Props {
@@ -20,6 +20,8 @@ interface Props {
 }
 
 const stamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
+/* Plus court, pour tenir à côté d'un bouton. */
+const shortStamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
 const when = (at: string) => stamp.format(new Date(at));
 
 /** Un groupe de réglages : une carte dont l'icône du titre prend la teinte, comme dans Nuvora et Glypho. */
@@ -65,6 +67,8 @@ function Toggle({ label, checked, disabled, onChange }: { label: string; checked
 export default function Settings({ view, onEdited, onView }: Props) {
   const [preferences, setPreferences] = useState<Preferences | null>(null);
   const [version, setVersion] = useState(0);
+  /* Augmente après une restauration : les formulaires repartent des données restaurées. */
+  const [restored, setRestored] = useState(0);
   const edited = useCallback(
     (result: Edited) => {
       onEdited(result);
@@ -78,6 +82,11 @@ export default function Settings({ view, onEdited, onView }: Props) {
   }, [version]);
 
   const set = (key: string, value: SettingValue) => void editor.run({ kind: "setSetting", key, value });
+  const onRestored = async (next: View) => {
+    onView(next);
+    setPreferences(await api.preferences());
+    setRestored((n) => n + 1);
+  };
 
   return (
     <main className="main settings-main">
@@ -86,10 +95,10 @@ export default function Settings({ view, onEdited, onView }: Props) {
         <div className="settings">
           <div className="settings-column">
             <General demo={view.demo} />
-            <Market view={view} preferences={preferences} set={set} onView={onView} />
+            <Market key={`market-${restored}`} view={view} preferences={preferences} set={set} onView={onView} />
           </div>
           <div className="settings-column">
-            <Backups demo={view.demo} onView={onView} />
+            <Backups demo={view.demo} onRestored={onRestored} />
             <Updates />
           </div>
           <div className="settings-column">
@@ -114,13 +123,15 @@ export default function Settings({ view, onEdited, onView }: Props) {
                 </Row>
               </Group>
             </Panel>
-            <Splits preferences={preferences} run={editor.run} />
+            <Splits key={`splits-${restored}`} preferences={preferences} run={editor.run} />
           </div>
         </div>
       )}
     </main>
   );
 }
+
+const APPEARANCES = [["system", "Système"], ["light", "Clair"], ["dark", "Sombre"]] as const;
 
 const THEME_LABELS: Record<ThemeChoice, string> = {
   system: "Couleur de macOS",
@@ -166,19 +177,15 @@ function General({ demo }: { demo: boolean }) {
     <Panel title="Apparence et sécurité" icon={Settings2} tint="sold">
       <Group title="Apparence">
         <Row label="Mode">
-          <select
-            className="field"
+          <Segmented<Appearance>
+            label="Apparence"
             value={appearance}
-            onChange={(e) => {
-              const next = e.target.value as Appearance;
+            options={APPEARANCES}
+            onChange={(next) => {
               setAppearance(next);
               applyAppearance(next);
             }}
-          >
-            <option value="system">Comme macOS</option>
-            <option value="light">Clair</option>
-            <option value="dark">Sombre</option>
-          </select>
+          />
         </Row>
         <Row label="Couleur">
           <select
@@ -365,7 +372,7 @@ function Splits({ preferences, run }: { preferences: Preferences; run: ReturnTyp
             className="icon-button"
             title="Supprimer"
             onClick={async () => {
-              if (await confirm("Supprimer ce split ? Les quantités seront recalculées.", { title: "Vestora", kind: "warning" })) {
+              if (await confirm("Supprimer ce split ? Les quantités seront recalculées.", { title: "Vestora", kind: "warning", okLabel: "Supprimer", cancelLabel: "Annuler" })) {
                 void run({ kind: "deleteSplit", id: split.id });
               }
             }}
@@ -387,7 +394,7 @@ function Splits({ preferences, run }: { preferences: Preferences; run: ReturnTyp
   );
 }
 
-function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void }) {
+function Backups({ demo, onRestored }: { demo: boolean; onRestored: (view: View) => Promise<void> }) {
   const [state, setState] = useState<BackupState | null>(null);
   const [status, setStatus] = useState("");
   const [restoring, setRestoring] = useState<string | null>(null);
@@ -424,7 +431,7 @@ function Backups({ demo, onView }: { demo: boolean; onView: (view: View) => void
     if (!ok) return;
     await act(async () => {
       const { touchId } = await api.status();
-      onView(await api.importArchive(restoring, password, touchId));
+      await onRestored(await api.importArchive(restoring, password, touchId));
       setRestoring(null);
       setPassword("");
     }, "Données restaurées.");
@@ -491,19 +498,15 @@ function Updates() {
             setAuto(on);
           }}
         />
-        <Row label={<span className="muted">{updater.lastCheck ? `Dernière recherche : ${stamp.format(updater.lastCheck)}` : "Jamais cherché."}</span>}>
-          <button className="button" disabled={busy || !updatesEnabled} onClick={() => void checkForUpdates()}>
-            {updater.status === "checking" ? "Recherche…" : "Rechercher maintenant"}
-          </button>
+        <Row label={<span className="muted">{updater.lastCheck ? `Dernière recherche : ${shortStamp.format(updater.lastCheck)}` : "Jamais cherché."}</span>}>
+          {updater.status === "available" ? (
+            <button className="button primary" onClick={openUpdate}>Voir la {updater.version}</button>
+          ) : (
+            <button className="button" disabled={busy || !updatesEnabled} onClick={() => void checkForUpdates("request")}>
+              {updater.status === "checking" ? "Recherche…" : updater.status === "installing" ? "Installation…" : "Rechercher maintenant"}
+            </button>
+          )}
         </Row>
-        {updater.status === "upToDate" && <p role="status">Vestora est à jour.</p>}
-        {updater.status === "available" && <UpdateNotes notes={updater.notes} lang="fr" title="Nouveautés" />}
-        {(updater.status === "available" || updater.status === "installing") && (
-          <button className="button primary" disabled={busy} onClick={() => void installUpdate()}>
-            {busy ? "Installation…" : `Installer la version ${updater.version} et relancer`}
-          </button>
-        )}
-        {updater.error && <p className="error" role="alert">{updater.error}</p>}
       </Group>
     </Panel>
   );

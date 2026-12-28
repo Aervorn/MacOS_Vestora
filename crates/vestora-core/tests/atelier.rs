@@ -197,6 +197,54 @@ fn date_de_vente() {
     assert_eq!(w.year, 2027);
     // Le vesting du 15 décembre 2026 est passé à cette date, mais son cours n'est pas encore connu.
     assert_eq!(w.available, 205);
-    assert!(w.warnings.iter().any(|m| m.contains("sont exclus")));
+    assert!(w.warnings.iter().any(|m| m.contains("est exclu")));
     assert_eq!(w.orders.len(), 3);
+}
+
+#[test]
+fn foyer_absent_repris_de_l_annee_precedente() {
+    // 2027 n'a pas de fiche : le revenu vient des cases de 2026, et c'est dit.
+    let w = with(
+        dec!(300),
+        Settings {
+            sale_date: NaiveDate::from_ymd_opt(2027, 1, 10),
+            ..hundred()
+        },
+    );
+    assert!(w.warnings.iter().any(|m| m.contains("est repris")));
+    assert!(!w.warnings.iter().any(|m| m.contains("sous-estimé")));
+    assert!(number(&w.income_tax) > dec!(0));
+}
+
+#[test]
+fn moins_values_reportees_une_seule_fois() {
+    let mut payload = demo::payload(today());
+    let profile = payload
+        .tax_profiles
+        .iter_mut()
+        .find(|p| p.year == 2026)
+        .unwrap();
+    profile.carried_losses.0 = dec!(1000);
+    let mut next = profile.clone();
+    let split = |payload: &_| {
+        atelier::build(payload, &market(dec!(300)), &Utc, today(), &hundred())
+            .unwrap()
+            .unwrap()
+            .split
+            .unwrap()
+            .net
+    };
+    let borrowed = split(&payload);
+    // Même foyer l'année suivante, mais les moins-values ont servi à la première vente.
+    next.year = 2027;
+    next.carried_losses.0 = dec!(0);
+    payload.tax_profiles.push(next);
+    assert_eq!(borrowed, split(&payload));
+}
+
+#[test]
+fn messages_sans_nombre_d_actions() {
+    let too_many = run(Some(10_000), dec!(300), Order::Old);
+    assert!(too_many.warnings.iter().any(|m| m.contains("maximum")));
+    assert!(too_many.warnings.iter().all(|m| !m.contains("205")));
 }

@@ -1,16 +1,26 @@
-//! Menu de macOS. « À propos » et « Réglages » sont transmis à la page, qui fait l'action.
+//! Menu de macOS. « À propos », « Rechercher les mises à jour » et « Réglages » sont transmis à la page,
+//! qui fait l'action.
 
 use tauri::menu::{Menu, MenuBuilder, MenuEvent, MenuItem, SubmenuBuilder};
 use tauri::{AppHandle, Emitter};
 
 const ABOUT: &str = "about";
+const UPDATE: &str = "update";
 const SETTINGS: &str = "settings";
 
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let about = MenuItem::with_id(app, ABOUT, "À propos de Vestora", true, None::<&str>)?;
+    let update = MenuItem::with_id(
+        app,
+        UPDATE,
+        "Rechercher les mises à jour…",
+        true,
+        None::<&str>,
+    )?;
     let settings = MenuItem::with_id(app, SETTINGS, "Réglages…", true, Some("CmdOrCtrl+,"))?;
     let app_menu = SubmenuBuilder::new(app, "Vestora")
         .item(&about)
+        .item(&update)
         .separator()
         .item(&settings)
         .separator()
@@ -50,6 +60,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
 pub fn on_event(app: &AppHandle, event: MenuEvent) {
     let name = match event.id().as_ref() {
         ABOUT => "menu-about",
+        UPDATE => "menu-update",
         SETTINGS => "menu-settings",
         _ => return,
     };

@@ -11,7 +11,8 @@ const LANGUAGES = [["all", "Tout"], ["FR", "Français"], ["EN", "Anglais"]] as c
 
 const relative = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
 function ago(seconds: number) {
-  const past = seconds - Date.now() / 1000;
+  // Une horloge en avance ne donne pas « dans 3 minutes ».
+  const past = Math.min(0, seconds - Date.now() / 1000);
   if (past > -3600) return relative.format(Math.round(past / 60), "minute");
   if (past > -86_400) return relative.format(Math.round(past / 3600), "hour");
   return relative.format(Math.round(past / 86_400), "day");
@@ -31,7 +32,8 @@ export default function News({ maxAge, onMaxAge }: { maxAge: number; onMaxAge: (
     try {
       setData(await api.news(force));
     } catch (e) {
-      setData({ symbol: "", updatedAt: null, items: [], errors: [errorText(e)] });
+      // Les articles déjà lus restent affichés.
+      setData((current) => ({ symbol: "", updatedAt: null, items: [], ...current, errors: [errorText(e)] }));
     } finally {
       setBusy(false);
     }

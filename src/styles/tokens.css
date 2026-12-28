@@ -8,5 +8,7 @@
   --owned: light-dark(#0f8b8d, #5fd4d4);
   --sellable: light-dark(#2a9449, #4cc36d);
   --holding: light-dark(#a35f00, #f5a524);
+  /* Hauts revenus, articles en anglais */
+  --violet: light-dark(#9b5de5, #9b5de5);
   --upcoming: light-dark(#8a8983, #8a8983);
 }

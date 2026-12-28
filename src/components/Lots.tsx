@@ -194,7 +194,7 @@ export default function Lots({ figures, registers, today, format, onEdited }: Pr
                 <GrantSummary grant={grant} format={format} />
               </div>
               <div className="grant-actions" onClick={(e) => e.stopPropagation()}>
-                {closed && <span className="small">{grant.lots.length} lots</span>}
+                {closed && <span className="small">{show.count(grant.lots.length, "lot")}</span>}
                 <button className="button plain" onClick={() => show_({ form: "lot", grant })}><Plus size={14} /> Lot</button>
                 <button className="button plain" onClick={() => show_({ form: "schedule", grant })}>Calendrier…</button>
                 <button className="icon-button" title="Modifier l'attribution" onClick={() => show_({ form: "grant", grant })}><Pencil size={14} /></button>

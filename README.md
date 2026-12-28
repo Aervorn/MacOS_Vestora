@@ -185,9 +185,22 @@ None of these requests contains your quantities, amounts or income.
 
 ## 🔄 Updating
 
-Vestora updates itself: it checks for a new version once a day and offers to install it, with its release notes (or use **Mises à jour** at the bottom of the sidebar). Updates are signed, and Vestora refuses any file that wasn't signed by the author. Automatic checking can be turned off in **Settings › Updates**. Your data and settings are kept.
+Vestora updates itself: it checks for a new version once a day and shows it at the bottom of the sidebar. Click that row to read what's new and install it. To check right away, use the menu **Vestora › Rechercher les mises à jour…**. Updates are signed, and Vestora refuses any file that wasn't signed by the author. Automatic checking can be turned off in **Settings › Updates**. Your data and settings are kept.
 
 ## 📝 Changelog
+
+### 0.3.1
+- New: in Settings, the **appearance** (System, Light, Dark) is one click away, and the text of the pop-up menus has the same size as the rest.
+- New: an update opens in a **window with its release notes**, from the **Mises à jour** row or the menu **Vestora › Rechercher les mises à jour…**, even while the app is locked.
+- **Simulator**: when the household of the year isn't filled in, the previous year's is used and flagged, instead of a zero income that underestimated the tax.
+- Fix: the simulator and the dashboard ignored the reference incomes read from imported tax notices, unlike the Taxes screen (CEHR smoothing).
+- Fix: when comparing a sale split over two years, carried-forward losses could be counted twice.
+- Fix: importing a corrected tax notice again didn't always update the following year, and importing a tax return again lost the role chosen for an unknown box.
+- **Hidden mode** fix: broker fees in dollars, and share counts in some messages, stayed visible.
+- Fix: after restoring a backup, Settings still showed the previous stock and splits.
+- Fix: the price check could compare an old vesting with a much later trading day.
+- Removing a tax return box asks for confirmation.
+- Twelve Data and update errors are shown in French.
 
 ### 0.3.0
 - A **shared look** with my other apps (Navloom, Nuvora, Flux, Glypho): same buttons, windows, About box, menus and colors.

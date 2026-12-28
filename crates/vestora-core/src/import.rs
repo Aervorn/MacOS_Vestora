@@ -550,6 +550,12 @@ pub fn preview_calendar<Tz: TimeZone>(
     zone: &Tz,
 ) -> CalendarPreview {
     let numbers = existing_numbers(payload);
+    let unnamed: HashSet<NaiveDate> = payload
+        .grants
+        .iter()
+        .filter(|g| g.grant_number.is_empty())
+        .map(|g| g.grant_date.day(zone))
+        .collect();
     let sale_days: HashSet<NaiveDate> = payload
         .sales
         .iter()
@@ -567,7 +573,11 @@ pub fn preview_calendar<Tz: TimeZone>(
                 shares: g.total_shares.normalize().to_string(),
                 lots: g.lots.len(),
                 mismatch: g.total_shares > dec!(0) && g.lots_total() != g.total_shares,
-                existing: numbers.contains(&g.number),
+                existing: if g.number.is_empty() {
+                    unnamed.contains(&g.grant_date)
+                } else {
+                    numbers.contains(&g.number)
+                },
             })
             .collect(),
         sales: plan

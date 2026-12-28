@@ -14,6 +14,7 @@ const percentFormat = new Intl.NumberFormat("fr-FR", {
 export interface Format {
   /** Montant personnel : masqué en mode masqué. */
   eur: (value: string | null) => string;
+  usd: (value: string | null) => string;
   /** Nombre d'actions : masqué en mode masqué. */
   qty: (value: string) => string;
 }
@@ -21,6 +22,7 @@ export interface Format {
 export function formatter(masked: boolean): Format {
   return {
     eur: (value) => (value === null ? "—" : masked ? "•••• €" : eurFormat.format(Number(value))),
+    usd: (value) => (value === null ? "—" : masked ? "•••• $" : usdFormat.format(Number(value))),
     qty: (value) => (masked ? "••" : numberFormat.format(Number(value))),
   };
 }

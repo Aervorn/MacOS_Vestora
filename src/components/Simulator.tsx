@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type Dashboard, type LotOrder, type Workshop, type WorkshopSettings } from "../api";
 import * as show from "../format";
+import { decimal, shown as typed } from "./Form";
 import { priceTicks } from "./PriceChart";
 import { errorText } from "aervorn-ui";
 
@@ -30,12 +31,6 @@ const EMPTY: Form = {
   mode: "quantity", date: "", quantity: "", targetNet: "", price: "", rate: "",
   fees: "", otherFees: "", repatriation: "", order: "old", manual: {},
 };
-
-/** « 1 234,5 » devient « 1234.5 » ; vide si ce n'est pas un nombre. */
-function decimal(text: string): string | null {
-  const clean = text.replace(/\s/g, "").replace(",", ".");
-  return /^\d+(\.\d+)?$|^\d+\.$|^\.\d+$/.test(clean) ? clean.replace(/\.$/, "").replace(/^\./, "0.") : null;
-}
 
 function settings(form: Form): WorkshopSettings {
   const quantity = decimal(form.quantity);
@@ -139,7 +134,7 @@ function Inputs({ form, result: r, format, masked, onChange }: PartProps & { res
           <>
             <label htmlFor="quantity">Actions</label>
             <input id="quantity" type="range" min={0} max={r?.available ?? 0} value={r ? Number(r.quantity) : 0} onChange={(e) => onChange({ quantity: e.target.value })} />
-            <input className="field number" type={secret} inputMode="numeric" aria-label="Nombre d'actions" value={form.quantity} placeholder={r ? (masked ? "••" : r.quantity) : ""} onChange={(e) => onChange({ quantity: e.target.value })} />
+            <input className="field number" type={secret} inputMode="numeric" aria-label="Nombre d'actions" value={form.quantity} placeholder={r ? (masked ? "••" : typed(r.quantity)) : ""} onChange={(e) => onChange({ quantity: e.target.value })} />
           </>
         ) : (
           <>
@@ -166,10 +161,10 @@ function Inputs({ form, result: r, format, masked, onChange }: PartProps & { res
         <summary>Date, taux de change et frais</summary>
         <div className="more-grid">
           <Field label="Date de vente" type="date" value={form.date || (r?.date ?? "")} onChange={(date) => onChange({ date })} />
-          <Field label="Taux de change (€ pour 1 $)" value={form.rate} placeholder={r?.marketEurPerUsd ?? "ex. 0,92"} onChange={(rate) => onChange({ rate })} />
+          <Field label="Taux de change (€ pour 1 $)" value={form.rate} placeholder={r?.marketEurPerUsd ? typed(r.marketEurPerUsd) : "ex. 0,92"} onChange={(rate) => onChange({ rate })} />
           <Field label="Taux de rapatriement envisagé" value={form.repatriation} placeholder="facultatif" onChange={(repatriation) => onChange({ repatriation })} />
           <Field label="Frais du broker ($)" type={secret} value={form.fees} placeholder="0" onChange={(fees) => onChange({ fees })} />
-          <Field label="Frais de change et virement (€)" value={form.otherFees} placeholder="0" onChange={(otherFees) => onChange({ otherFees })} />
+          <Field label="Frais de change et virement (€)" type={secret} value={form.otherFees} placeholder="0" onChange={(otherFees) => onChange({ otherFees })} />
         </div>
         <div className="small">L'impôt se calcule au taux du jour de la vente ; le taux de rapatriement, si tu convertis les dollars plus tard, donne le montant réellement reçu en euros.</div>
       </details>
@@ -361,7 +356,7 @@ function Curve({ result: r, format }: { format: show.Format; result: Workshop })
         <div className="chart-y" aria-hidden="true">
           {ticks.map((t) => <span key={t} style={{ top: `${(y(String(t)) / 165) * 100}%` }}>{format.eur(String(t)).replace(",00", "")}</span>)}
         </div>
-      <svg className="curve" viewBox="0 0 1000 165" preserveAspectRatio="none" role="img" aria-label={`Courbes du net et des impôts de 0 à ${end} actions`}>
+      <svg className="curve" viewBox="0 0 1000 165" preserveAspectRatio="none" role="img" aria-label={`Courbes du net et des impôts de 0 à ${format.qty(String(end))} actions`}>
         <path className="curve-grid" d={ticks.map((t) => `M0 ${y(String(t))}H1000`).join(" ")} />
         <path className="curve-net" d={path("net")} />
         <path className="curve-tax" d={path("tax")} />

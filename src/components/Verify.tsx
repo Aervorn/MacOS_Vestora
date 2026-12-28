@@ -148,7 +148,7 @@ export default function Verify({ onEdited, onClose }: Props) {
               {checks.filter((c) => !gapsOnly || hasGap(c)).map((c) => (
                 <tr key={c.date}>
                   <td title={c.operationDate === c.date ? undefined : `Opération le ${show.date(c.operationDate)}`}>{show.date(c.date)}</td>
-                  <td className="small">{c.grants.join(", ") || `${c.lotCount} lots`}</td>
+                  <td className="small">{c.grants.join(", ") || show.count(c.lotCount, "lot")}</td>
                   {c.inconsistent ? (
                     <td colSpan={7} className="warning-cell">Valeurs différentes selon les lots de cette date</td>
                   ) : (

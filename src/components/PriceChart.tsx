@@ -99,7 +99,11 @@ export default function PriceChart({ history, vests, today, name }: Props) {
   const chosen = RANGES.find((r) => r.id === range)!;
   const months = "months" in chosen ? chosen.months : 0;
   const start = new Date(`${today}T00:00:00Z`);
+  const day = start.getUTCDate();
+  start.setUTCDate(1);
   start.setUTCMonth(start.getUTCMonth() - months);
+  // Le 31 mars moins un mois donne le 28 février, pas le 3 mars.
+  start.setUTCDate(Math.min(day, new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate()));
   const from = months ? start.toISOString().slice(0, 10) : "";
   const loaded = session?.range === range ? session : null;
   const points = intraday ? (loaded?.points ?? []) : history.filter((p) => p.date >= from);

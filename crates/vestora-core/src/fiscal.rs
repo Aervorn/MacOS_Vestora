@@ -48,10 +48,18 @@ fn notice_reference(payload: &BackupPayload, year: i32) -> Option<Decimal> {
         .and_then(|n| n.reference_income)
 }
 
-/// La fiche de l'année ; si elle n'existe pas encore, une fiche reprenant le foyer de l'année
-/// précédente. Les revenus fiscaux de référence manquants viennent des avis importés.
-pub fn profile(payload: &BackupPayload, year: i32) -> TaxProfileRecord {
-    let mut profile = payload
+/// Revenu imposable d'une fiche, d'après ses cases si elle en a, sinon d'après le champ saisi.
+fn income_of(payload: &BackupPayload, profile: &TaxProfileRecord) -> ExactDecimal {
+    household::from_profile(profile, &portfolio::rules(payload, profile.year))
+        .map_or(profile.net_taxable_income, |h| {
+            ExactDecimal(h.net_taxable_income)
+        })
+}
+
+/// La fiche de l'année telle qu'elle est enregistrée ; si elle n'existe pas encore, une fiche
+/// reprenant le foyer de l'année précédente. C'est elle qu'on modifie : rien n'y vient des avis.
+pub fn stored_profile(payload: &BackupPayload, year: i32) -> TaxProfileRecord {
+    payload
         .tax_profiles
         .iter()
         .find(|p| p.year == year)
@@ -64,7 +72,7 @@ pub fn profile(payload: &BackupPayload, year: i32) -> TaxProfileRecord {
                 .max_by_key(|p| p.year);
             TaxProfileRecord {
                 year,
-                net_taxable_income: previous.map_or_else(zero, |p| p.net_taxable_income),
+                net_taxable_income: previous.map_or_else(zero, |p| income_of(payload, p)),
                 parts: previous.map_or(ExactDecimal(dec!(1)), |p| p.parts),
                 is_couple: previous.is_some_and(|p| p.is_couple),
                 carried_losses: zero(),
@@ -81,7 +89,13 @@ pub fn profile(payload: &BackupPayload, year: i32) -> TaxProfileRecord {
                 prior_reference_income2: None,
                 notice_data: Base64::default(),
             }
-        });
+        })
+}
+
+/// La fiche de l'année pour le calcul et l'affichage : les revenus fiscaux de référence manquants
+/// viennent des avis importés, relus à chaque fois.
+pub fn profile(payload: &BackupPayload, year: i32) -> TaxProfileRecord {
+    let mut profile = stored_profile(payload, year);
     profile.prior_reference_income1 = profile
         .prior_reference_income1
         .or_else(|| notice_reference(payload, year - 1).map(ExactDecimal));

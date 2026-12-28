@@ -514,7 +514,7 @@ pub fn apply<Tz: TimeZone>(
         }
         Change::DeleteSale { id } => payload.sales.retain(|s| s.uuid != id),
         Change::SetProfile { year, field, value } => {
-            let mut profile = fiscal::profile(payload, year);
+            let mut profile = fiscal::stored_profile(payload, year);
             set_field(&mut profile, field, value)?;
             store_profile(payload, profile);
         }
@@ -537,7 +537,7 @@ pub fn apply<Tz: TimeZone>(
             if amount < dec!(0) {
                 return Err("Le montant ne peut pas être négatif.".into());
             }
-            let mut profile = fiscal::profile(payload, year);
+            let mut profile = fiscal::stored_profile(payload, year);
             let mut boxes = household::boxes(&profile).map_err(|e| e.to_string())?;
             let known = BoxKind::of_code(&code).is_some();
             match boxes.iter_mut().find(|b| b.code == code) {
@@ -560,7 +560,7 @@ pub fn apply<Tz: TimeZone>(
             store_profile(payload, profile);
         }
         Change::DeleteBox { year, code } => {
-            let mut profile = fiscal::profile(payload, year);
+            let mut profile = fiscal::stored_profile(payload, year);
             let mut boxes = household::boxes(&profile).map_err(|e| e.to_string())?;
             boxes.retain(|b| b.code != code);
             set_boxes(&mut profile, &boxes);
@@ -573,13 +573,23 @@ pub fn apply<Tz: TimeZone>(
             children,
             replace,
         } => {
-            let mut profile = fiscal::profile(payload, year);
-            let mut boxes = if replace {
-                Vec::new()
-            } else {
-                household::boxes(&profile).map_err(|e| e.to_string())?
+            let mut profile = fiscal::stored_profile(payload, year);
+            let previous = household::boxes(&profile);
+            // Une fiche illisible n'empêche pas de tout remplacer.
+            let mut boxes = match (&previous, replace) {
+                (_, true) => Vec::new(),
+                (Ok(boxes), false) => boxes.clone(),
+                (Err(e), false) => return Err(e.to_string()),
             };
-            for entry in read {
+            let previous = previous.unwrap_or_default();
+            for mut entry in read {
+                // Le rôle choisi à la main pour une case hors catalogue survit à un nouvel import.
+                if !entry.known() && entry.custom_kind.is_none() {
+                    entry.custom_kind = previous
+                        .iter()
+                        .find(|b| b.code == entry.code)
+                        .and_then(|b| b.custom_kind.clone());
+                }
                 boxes.retain(|b| b.code != entry.code);
                 boxes.push(entry);
             }
@@ -593,7 +603,7 @@ pub fn apply<Tz: TimeZone>(
             store_profile(payload, profile);
         }
         Change::ApplyNotice { year, notice } => {
-            let mut profile = fiscal::profile(payload, year);
+            let mut profile = fiscal::stored_profile(payload, year);
             if let Some(parts) = notice.parts {
                 profile.parts = ExactDecimal(parts);
             }

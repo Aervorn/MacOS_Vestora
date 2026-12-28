@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { open as pickFile } from "@tauri-apps/plugin-dialog";
+import { confirm, open as pickFile } from "@tauri-apps/plugin-dialog";
 import { Calculator, FileUp, ListChecks, Mail, Plus, Stamp, Trash2, Users, CircleCheck } from "lucide-react";
 import { taxApi, type IncomeScreen, type Notice, type ProfileField, type ReadDeclaration } from "../api";
 import { count, publicEur, type Format } from "../format";
@@ -238,6 +238,12 @@ function BoxesEditor({ data, masked, run }: { data: IncomeScreen; masked: boolea
     );
   };
 
+  const remove = async (code: string) => {
+    if (await confirm(`Retirer la case ${code} de ${data.year} ?`, { title: "Vestora", kind: "warning", okLabel: "Retirer", cancelLabel: "Annuler" })) {
+      await run({ kind: "deleteBox", year: data.year, code });
+    }
+  };
+
   return (
     <>
       {data.boxCount === 0 && (
@@ -263,7 +269,7 @@ function BoxesEditor({ data, masked, run }: { data: IncomeScreen; masked: boolea
                   void run({ kind: "saveBox", year: data.year, code: box.code, amount: next ?? "0", customKind: null, note: "" })
                 }
               />
-              <button className="button plain" onClick={() => void run({ kind: "deleteBox", year: data.year, code: box.code })}>
+              <button className="button plain" onClick={() => void remove(box.code)}>
                 <Trash2 size={14} /> Retirer
               </button>
             </div>

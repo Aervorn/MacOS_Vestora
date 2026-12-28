@@ -16,15 +16,16 @@ import Income from "./components/Income";
 import Frise from "./components/Frise";
 import News from "./components/News";
 import Settings from "./components/Settings";
-import { watchUpdates } from "./updater";
+import { checkForUpdates, watchUpdates } from "./updater";
 import Toolbar from "./components/Toolbar";
 import About from "./components/About";
+import UpdateDialog from "./components/UpdateDialog";
 import { errorText } from "aervorn-ui";
 
 const TITLES: Record<Screen, string> = {
   dashboard: "Tableau de bord",
-  frise: "Ma frise",
-  simulator: "Atelier de vente",
+  frise: "Frise",
+  simulator: "Simulateur",
   lots: "Lots",
   sales: "Ventes",
   tax: "Fiscalité",
@@ -52,6 +53,7 @@ export default function App() {
   useEffect(() => {
     const listening = [
       listen("menu-about", () => setAbout(true)),
+      listen("menu-update", () => void checkForUpdates("request")),
       listen("menu-settings", () => setScreen("settings")),
     ];
     return () => listening.forEach((l) => void l.then((stop) => stop()));
@@ -71,16 +73,19 @@ export default function App() {
     return () => window.removeEventListener("keydown", key);
   }, []);
 
+  /* Une réponse arrivée après le verrouillage ne rouvre pas l'écran. */
+  const update = useCallback((next: View) => setView((current) => current && next), []);
+
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      setView(await api.refresh());
+      update(await api.refresh());
     } catch (error) {
       setView((current) => current && { ...current, errors: [errorText(error)] });
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [update]);
 
   const open = view !== null;
   const demo = view?.demo ?? false;
@@ -122,17 +127,24 @@ export default function App() {
 
   const edited = useCallback((result: Edited) => {
     // Les erreurs de cours déjà affichées restent.
-    setView((current) => ({ ...result.view, errors: current?.errors ?? [] }));
+    setView((current) => current && { ...result.view, errors: current.errors });
     setRegisters(result.registers);
   }, []);
 
-  const aboutDialog = about && <About onClose={() => setAbout(false)} />;
+  /* Affichés aussi sur l'écran d'accueil, app verrouillée. */
+  const dialogs = (
+    <>
+      {about && <About onClose={() => setAbout(false)} />}
+      <UpdateDialog />
+      <Toaster />
+    </>
+  );
 
   if (!view) {
     return (
       <>
-        <Welcome auto={!launched} onOpen={(next) => { setLaunched(true); setScreen("dashboard"); setView(next); if (next.demo) setMasked(false); }} />
-        {aboutDialog}
+        <Welcome auto={!launched} onOpen={(next) => { setLaunched(true); setView(next); if (next.demo) setMasked(false); }} />
+        {dialogs}
       </>
     );
   }
@@ -193,11 +205,11 @@ export default function App() {
           maxAge={newsMaxAge}
           onMaxAge={(days) => {
             setNewsMaxAge(days);
-            void api.edit({ kind: "setSetting", key: "news.maxAgeDays", value: { int: days } }).then(edited);
+            void api.edit({ kind: "setSetting", key: "news.maxAgeDays", value: { int: days } }).then(edited).catch((e) => showToast(errorText(e)));
           }}
         />
       ) : screen === "settings" ? (
-        <Settings view={view} onEdited={edited} onView={(next) => { setRegisters(null); setView(next); }} />
+        <Settings view={view} onEdited={edited} onView={(next) => { setRegisters(null); update(next); }} />
       ) : screen === "tax" ? (
         <Tax {...screenProps} />
       ) : screen === "income" ? (
@@ -211,8 +223,7 @@ export default function App() {
       ) : null}
       </div>
       </div>
-      {aboutDialog}
-      <Toaster />
+      {dialogs}
     </div>
   );
 }

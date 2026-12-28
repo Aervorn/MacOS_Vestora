@@ -75,7 +75,7 @@ function SaleCard({ sale, format, busy, onEdit, onDelete }: CardProps) {
     })
     .join(" · ");
   const fees = [
-    Number(sale.feesUsd) > 0 && `${show.usd(sale.feesUsd)} chez ${sale.broker || "le broker"}`,
+    Number(sale.feesUsd) > 0 && `${format.usd(sale.feesUsd)} chez ${sale.broker || "le broker"}`,
     Number(sale.otherFeesEur) > 0 && `${format.eur(sale.otherFeesEur)} de change et virement`,
   ].filter(Boolean);
   const loss = sale.fxGainEur?.startsWith("-") ?? false;

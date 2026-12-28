@@ -5,12 +5,6 @@ use crate::backup::BackupError;
 use crate::declaration::{BoxKind, DeclarationBox, DeclarationSummary};
 use crate::rules::{Household, TaxRules};
 use rust_decimal::Decimal;
-use rust_decimal_macros::dec;
-
-/// Foyer sans profil enregistré : aucun revenu, une part.
-pub fn empty() -> Household {
-    Household::new(dec!(0), dec!(1), false)
-}
 
 pub fn boxes(profile: &TaxProfileRecord) -> Result<Vec<DeclarationBox>, BackupError> {
     if profile.boxes_data.0.is_empty() {

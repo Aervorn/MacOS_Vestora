@@ -58,9 +58,11 @@ impl Reference {
         match self {
             Reference::Delivery => {
                 let entered = entered?;
-                let (mut best, mut days) = (None::<Decimal>, prices.range(operation..));
-                // La première séance à partir de l'opération, puis les trois suivantes.
-                for (_, bar) in days.by_ref().take(4) {
+                // La première séance à partir de l'opération, puis les trois suivantes ; jamais une
+                // séance lointaine si l'historique commence plus tard.
+                let limit = operation.checked_add_days(Days::new(10))?;
+                let mut best = None::<Decimal>;
+                for (_, bar) in prices.range(operation..=limit).take(4) {
                     if best.is_none_or(|b| (bar.close - entered).abs() < (b - entered).abs()) {
                         best = Some(bar.close);
                     }
@@ -93,7 +95,10 @@ fn session(prices: &Prices, day: NaiveDate) -> Option<(NaiveDate, Bar)> {
 /// Séance de J−3 à J+5 (en jours de bourse) dont la clôture égale le cours ; la plus proche de J.
 pub fn close_offset(prices: &Prices, price: Decimal, operation: NaiveDate) -> Option<i32> {
     let days: Vec<_> = prices.iter().collect();
-    let index = days.iter().position(|(d, _)| **d >= operation)? as i32;
+    let limit = operation.checked_add_days(Days::new(10))?;
+    let index = days
+        .iter()
+        .position(|(d, _)| **d >= operation && **d <= limit)? as i32;
     [0, 1, -1, 2, -2, 3, -3, 4, 5].into_iter().find(|offset| {
         usize::try_from(index + offset)
             .ok()

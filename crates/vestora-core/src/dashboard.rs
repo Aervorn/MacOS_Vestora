@@ -205,10 +205,10 @@ pub fn build<Tz: TimeZone>(
     for year in years.into_iter().rev() {
         let preparation = tax_year::prepare(&portfolio.sales, year, splits);
         if !preparation.issues.is_empty() {
-            warnings.push(format!(
-                "Ventes de {year} : {} élément(s) à compléter, exclus du calcul.",
-                preparation.issues.len()
-            ));
+            warnings.push(match preparation.issues.len() {
+                1 => format!("Ventes de {year} : 1 élément à compléter, exclu du calcul."),
+                n => format!("Ventes de {year} : {n} éléments à compléter, exclus du calcul."),
+            });
         }
         let rules = rules(payload, year);
         let result =

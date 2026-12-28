@@ -40,25 +40,42 @@ pub struct PricePoint {
     pub close: Decimal,
 }
 
-fn api_error(status: Option<&str>, message: Option<String>) -> Result<(), MarketError> {
-    if status == Some("error") {
-        let message = message.unwrap_or_else(|| "erreur inconnue".into());
-        return Err(MarketError::Api(format!("Twelve Data : {message}")));
+/// Erreur renvoyée par Twelve Data. Ses messages sont en anglais : les cas courants sont traduits
+/// d'après leur code.
+fn api_error(
+    status: Option<&str>,
+    code: Option<i64>,
+    message: Option<String>,
+) -> Result<(), MarketError> {
+    if status != Some("error") {
+        return Ok(());
     }
-    Ok(())
+    let text = match code {
+        Some(401) => "clé refusée. Vérifie-la dans les Réglages.".into(),
+        Some(403) => "cette donnée n'est pas comprise dans ton abonnement.".into(),
+        Some(404) => "action introuvable. Vérifie son symbole dans les Réglages.".into(),
+        Some(429) => {
+            "limite de lectures atteinte (par minute ou par jour). Réessaie un peu plus tard."
+                .into()
+        }
+        Some(500..=599) => "le service a un problème en ce moment.".into(),
+        _ => message.unwrap_or_else(|| "erreur inconnue.".into()),
+    };
+    Err(MarketError::Api(format!("Twelve Data : {text}")))
 }
 
 pub fn twelve_data_quote(data: &[u8]) -> Result<Quote, MarketError> {
     #[derive(Deserialize)]
     struct Response {
         status: Option<String>,
+        code: Option<i64>,
         message: Option<String>,
         close: Option<String>,
         previous_close: Option<String>,
         is_market_open: Option<bool>,
     }
     let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
-    api_error(r.status.as_deref(), r.message)?;
+    api_error(r.status.as_deref(), r.code, r.message)?;
     let price = r
         .close
         .and_then(|t| Decimal::from_str(&t).ok())
@@ -82,11 +99,12 @@ pub fn twelve_data_history(data: &[u8]) -> Result<Vec<PricePoint>, MarketError> 
     #[derive(Deserialize)]
     struct Response {
         status: Option<String>,
+        code: Option<i64>,
         message: Option<String>,
         values: Option<Vec<Bar>>,
     }
     let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
-    api_error(r.status.as_deref(), r.message)?;
+    api_error(r.status.as_deref(), r.code, r.message)?;
     let mut points: Vec<PricePoint> = r
         .values
         .unwrap_or_default()
@@ -118,11 +136,12 @@ pub fn twelve_data_intraday(data: &[u8]) -> Result<Vec<IntradayPoint>, MarketErr
     #[derive(Deserialize)]
     struct Response {
         status: Option<String>,
+        code: Option<i64>,
         message: Option<String>,
         values: Option<Vec<Bar>>,
     }
     let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
-    api_error(r.status.as_deref(), r.message)?;
+    api_error(r.status.as_deref(), r.code, r.message)?;
     let mut points: Vec<IntradayPoint> = r
         .values
         .unwrap_or_default()
@@ -153,11 +172,12 @@ pub fn twelve_data_bars(data: &[u8]) -> Result<Prices, MarketError> {
     #[derive(Deserialize)]
     struct Response {
         status: Option<String>,
+        code: Option<i64>,
         message: Option<String>,
         values: Option<Vec<Row>>,
     }
     let r: Response = serde_json::from_slice(data).map_err(|_| MarketError::InvalidResponse)?;
-    api_error(r.status.as_deref(), r.message)?;
+    api_error(r.status.as_deref(), r.code, r.message)?;
     Ok(r.values
         .unwrap_or_default()
         .into_iter()
@@ -198,5 +218,17 @@ mod tests {
         let day = NaiveDate::from_ymd_opt(2021, 6, 15).unwrap();
         assert_eq!(bars[&day].close, dec!(52.07));
         assert!(twelve_data_bars(br#"{"status":"error","message":"x"}"#).is_err());
+    }
+
+    #[test]
+    fn erreurs_en_francais() {
+        let error = |json: &str| twelve_data_quote(json.as_bytes()).unwrap_err().to_string();
+        let limit = r#"{"code":429,"message":"You have run out of API credits","status":"error"}"#;
+        assert!(error(limit).contains("limite de lectures"));
+        let key = r#"{"code":401,"message":"apikey parameter is incorrect","status":"error"}"#;
+        assert!(error(key).contains("clé refusée"));
+        // Un cas inconnu garde le message d'origine.
+        let other = r#"{"code":400,"message":"Bad request","status":"error"}"#;
+        assert_eq!(error(other), "Twelve Data : Bad request");
     }
 }

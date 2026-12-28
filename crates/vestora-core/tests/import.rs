@@ -153,6 +153,14 @@ fn references_de_cours() {
         verification::close_offset(&prices, dec!(75), operation),
         None
     );
+    // Historique qui commence des mois plus tard : aucune référence, plutôt qu'une séance sans rapport.
+    let early = day(2024, 6, 14);
+    let far = Reference::Delivery.value(&prices, early, Some(dec!(94)));
+    assert_eq!(far, None);
+    assert_eq!(
+        verification::close_offset(&prices, dec!(97.25), early),
+        None
+    );
 }
 
 #[test]
@@ -195,6 +203,12 @@ fn apercus_avant_import() {
     assert!(preview.can_import);
     apply_calendar(&mut payload, &plan, &Utc);
     assert!(!preview_calendar(&payload, &plan, &Utc).can_import);
+    // Sans numéro, une attribution est reconnue à sa date.
+    let unnamed = parse_calendar(&SAMPLE.replace("111111", "")).unwrap();
+    let mut payload = demo::payload(day(2026, 12, 13));
+    apply_calendar(&mut payload, &unnamed, &Utc);
+    let preview = preview_calendar(&payload, &unnamed, &Utc);
+    assert!(preview.grants.iter().all(|g| g.existing));
     let prices = preview_vest_prices(&payload, "15/03/2025;1\n", &Utc).unwrap();
     assert_eq!(prices.changes, prices.rows[0].lots);
     assert!(preview_vest_prices(&payload, "rien", &Utc).is_err());

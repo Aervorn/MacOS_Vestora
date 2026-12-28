@@ -67,7 +67,7 @@ export function CalendarImportModal({ path, format, onEdited, onClose }: Props &
           <p>Ajouté : {show.count(report.grantsCreated, "attribution")}, {show.count(report.lotsCreated, "lot")}, {show.count(report.salesCreated, "vente")}.</p>
           {report.skippedGrants.length > 0 && <p className="small">Attributions déjà présentes : {report.skippedGrants.join(", ")}</p>}
           {report.skippedSales.length > 0 && <p className="small">Ventes déjà présentes : {report.skippedSales.map(show.date).join(", ")}</p>}
-          {report.unmatchedSaleLines > 0 && <p className="notice small">{report.unmatchedSaleLines} lignes de vente n'ont pas trouvé leur lot.</p>}
+          {report.unmatchedSaleLines > 0 && <p className="notice small">{show.count(report.unmatchedSaleLines, "ligne de vente n'a pas trouvé son lot", "lignes de vente n'ont pas trouvé leur lot")}.</p>}
           {report.salesCreated > 0 && <p className="notice small">Complète maintenant le cours et le taux de chaque vente dans l'écran Ventes.</p>}
         </>
       ) : !plan ? (

@@ -2,6 +2,7 @@ use chrono::{NaiveDate, Utc};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
 use std::str::FromStr;
+use vestora_core::backup::portfolio::household_of;
 use vestora_core::declaration_import::{self as import, Notice};
 use vestora_core::edition::{self, BracketInput, Change, ProfileField, RulesInput};
 use vestora_core::{demo, fiscal};
@@ -150,5 +151,94 @@ fn changements_recus_en_json() {
             serde_json::from_value(value).unwrap_or_else(|e| panic!("{json} : {e}"));
         let result = edition::apply(&mut payload, change, &Utc);
         assert!(result.is_ok() || json.contains("addSchedule"), "{result:?}");
+    }
+}
+
+#[test]
+fn revenu_de_reference_relu_dans_l_avis() {
+    let mut payload = demo::payload(today());
+    let mut notice = |income| {
+        edition::apply(
+            &mut payload,
+            Change::ApplyNotice {
+                year: 2024,
+                notice: Notice {
+                    reference_income: Some(income),
+                    ..Default::default()
+                },
+            },
+            &Utc,
+        )
+        .unwrap();
+        // Une modification de l'année suivante ne fige pas la valeur de l'avis.
+        edition::apply(
+            &mut payload,
+            Change::SetProfile {
+                year: 2025,
+                field: ProfileField::Parts,
+                value: Some(dec!(3)),
+            },
+            &Utc,
+        )
+        .unwrap();
+        payload.clone()
+    };
+    notice(dec!(90000));
+    let payload = notice(dec!(95000));
+    let screen = fiscal::income(&payload, &Utc, today(), Some(2025)).unwrap();
+    assert_eq!(
+        screen.household.prior_reference_income1.as_deref(),
+        Some("95000")
+    );
+    // Le simulateur et le tableau de bord partent du même foyer que l'écran Fiscalité.
+    let household = household_of(&payload, 2025).unwrap();
+    assert_eq!(household.prior_reference_incomes, [dec!(95000)]);
+}
+
+#[test]
+fn annee_sans_fiche_reprend_le_foyer_precedent() {
+    let payload = demo::payload(today());
+    let previous = household_of(&payload, 2026).unwrap();
+    let next = household_of(&payload, 2027).unwrap();
+    assert!(next.net_taxable_income > dec!(0));
+    assert_eq!(next.net_taxable_income, previous.net_taxable_income);
+    assert_eq!(
+        (next.parts, next.is_couple, next.children),
+        (previous.parts, true, 1)
+    );
+    assert_eq!(next.withholding_paid, dec!(0));
+}
+
+#[test]
+fn role_d_une_case_garde_apres_un_nouvel_import() {
+    let mut payload = demo::payload(today());
+    edition::apply(
+        &mut payload,
+        Change::SaveBox {
+            year: 2025,
+            code: "9ZZ".into(),
+            amount: dec!(10),
+            custom_kind: Some("otherIncome".into()),
+            note: "Divers".into(),
+        },
+        &Utc,
+    )
+    .unwrap();
+    for replace in [false, true] {
+        let read = import::declaration("1AJ Salaires : 50000\n9ZZ Divers : 30\n");
+        edition::apply(
+            &mut payload,
+            Change::ApplyDeclaration {
+                year: 2025,
+                boxes: read.boxes,
+                advance_received: None,
+                children: None,
+                replace,
+            },
+            &Utc,
+        )
+        .unwrap();
+        let screen = fiscal::income(&payload, &Utc, today(), Some(2025)).unwrap();
+        assert_eq!(screen.summary.other_income.as_deref(), Some("30"));
     }
 }

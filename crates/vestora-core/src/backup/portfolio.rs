@@ -2,12 +2,12 @@
 
 use super::payload::BackupPayload;
 use super::{rules_json, BackupError};
-use crate::household;
 use crate::positions::{LotFacts, SaleLineFacts};
 use crate::rules::{Household, TaxRules};
 use crate::simulator::PortfolioLot;
 use crate::splits::SplitEvent;
 use crate::tax_year::{SaleFacts, SaleFactsLine};
+use crate::{fiscal, household};
 use chrono::TimeZone;
 use std::collections::HashMap;
 
@@ -94,10 +94,8 @@ pub fn rules(payload: &BackupPayload, year: i32) -> TaxRules {
         )
 }
 
-/// Foyer de l'année, d'après le profil enregistré.
+/// Foyer de l'année, le même que dans l'écran Fiscalité : fiche enregistrée, sinon foyer de l'année
+/// précédente, avec les revenus fiscaux de référence des avis importés.
 pub fn household_of(payload: &BackupPayload, year: i32) -> Result<Household, BackupError> {
-    match payload.tax_profiles.iter().find(|p| p.year == year) {
-        Some(profile) => household::from_profile(profile, &rules(payload, year)),
-        None => Ok(household::empty()),
-    }
+    household::from_profile(&fiscal::profile(payload, year), &rules(payload, year))
 }

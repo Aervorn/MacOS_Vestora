@@ -256,8 +256,11 @@ fn import_archive(
     touch_id: bool,
 ) -> Result<View, String> {
     let data = std::fs::read(path).map_err(|_| "Fichier illisible.".to_string())?;
-    let mut result = load(&app, &state, &data, &password)?;
+    // Le mot de passe est vérifié d'abord, puis le fichier écrit : la session en cours n'est remplacée
+    // que si les deux ont réussi.
+    backup::open(&data, &password).map_err(|e| e.to_string())?;
     store::replace(&data_file(&app, store::DATA)?, &data)?;
+    let mut result = load(&app, &state, &data, &password)?;
     result.errors = remember(&password, touch_id);
     Ok(result)
 }
@@ -539,7 +542,8 @@ fn refresh(app: AppHandle, state: State<'_, App>) -> Result<View, String> {
     }
     let mut guard = state.session.lock().expect("session");
     let session = guard.as_mut().ok_or(CLOSED)?;
-    if session.password.is_some() {
+    // L'action suivie a pu changer pendant la lecture : ce cours n'est alors plus le sien.
+    if session.password.is_some() && dashboard::symbol(&session.payload) == symbol {
         session.market = cache;
     }
     remember_last(&app, session);

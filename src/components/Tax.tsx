@@ -212,8 +212,9 @@ function Taxes({ data, format }: CardProps) {
       <hr />
       <Line label="Total" value={<span className="down">{format.eur(t.total)}</span>} kind="total" />
       <p className="small foot">
-        Impôt sur le revenu calculé par différence, avec et sans les ventes. Non pris en compte : CSG déductible l'année
-        suivante, lissage de la CEHR, option pour le barème sur la plus-value.
+        Impôt sur le revenu calculé par différence, avec et sans les ventes. Lissage de la CEHR appliqué si les revenus
+        fiscaux de référence des deux années précédentes sont connus. Non pris en compte : CSG déductible l'année
+        suivante, option pour le barème sur la plus-value.
       </p>
     </>
   );

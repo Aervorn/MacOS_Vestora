@@ -48,6 +48,7 @@ export default function Dashboard({ view, format, refreshing, onRefresh }: Props
 
       <section className="card" aria-label="Par attribution">
         <h2>Par attribution</h2>
+        {data.grants.length === 0 && <div className="muted">Aucune attribution pour l'instant.</div>}
         {data.grants.map((grant) => (
           <div key={`${grant.number}-${grant.date}`} className="grant">
             <div className="row">

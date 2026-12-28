@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, type GrantRow, type LotRow, type Change } from "../api";
 import * as show from "../format";
 import { decimal, shown, Field, Modal } from "./Form";
+import { errorText } from "aervorn-ui";
 
 interface FormProps {
   error: string;
@@ -41,7 +42,7 @@ export function EcbButton({ date, onRate, onError }: { date: string; onRate: (ra
     try {
       onRate(await api.ecbRate(date));
     } catch (e) {
-      onError(`Taux BCE indisponible : ${e}`);
+      onError(`Taux BCE indisponible : ${errorText(e)}`);
     } finally {
       setBusy(false);
     }
@@ -143,6 +144,7 @@ export function VestEntryForm({ grants, today, format, error, busy, onSubmit, on
     setMode("price");
     setPrice(common(day, "fmvUsd"));
     setRate(common(day, "eurPerUsd"));
+    setEcb("");
     setAmount("");
     setQuantity("");
   };

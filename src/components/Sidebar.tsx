@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { api } from "../api";
 import { Keys } from "aervorn-ui";
-import { checkForUpdates, updatesEnabled, useUpdater } from "../updater";
+import { checkForUpdates, openUpdate, updatesEnabled, useUpdater } from "../updater";
 
 const HOUSEHOLD = [
   ["tax", "Fiscalité", Calculator],
@@ -41,7 +41,9 @@ export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props)
   const [version, setVersion] = useState("");
   useEffect(() => void getVersion().then(setVersion), []);
   const available = updater.status === "available" || updater.status === "installing";
-  const update = available
+  const update = updater.status === "installing"
+    ? "Installation…"
+    : available
     ? `Mise à jour ${updater.version}`
     : updater.status === "checking"
       ? "Recherche…"
@@ -99,8 +101,8 @@ export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props)
         </button>
         <button
           className={available ? "nav-item update" : "nav-item"}
-          onClick={() => (available ? onScreen("settings") : void checkForUpdates())}
-          disabled={!updatesEnabled}
+          onClick={() => (available ? openUpdate() : void checkForUpdates("row"))}
+          disabled={!updatesEnabled || updater.status === "installing"}
           title={version ? `Version ${version}` : undefined}
         >
           {available ? <i className="update-dot" /> : <RefreshCw size={15} />} <span>{update}</span>

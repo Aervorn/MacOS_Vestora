@@ -185,9 +185,22 @@ Aucune de ces requêtes ne contient tes quantités, tes montants ou tes revenus.
 
 ## 🔄 Mettre à jour
 
-Vestora se met à jour toute seule : elle cherche une nouvelle version une fois par jour et propose de l'installer, avec ses notes (ou **Mises à jour**, en bas de la barre latérale). Les mises à jour sont signées, et Vestora refuse tout fichier qui n'a pas été signé par l'auteur. La recherche automatique se désactive dans **Réglages › Mises à jour**. Tes données et tes réglages sont conservés.
+Vestora se met à jour toute seule : elle cherche une nouvelle version une fois par jour et la signale en bas de la barre latérale. Clique cette ligne pour lire ses nouveautés et l'installer. Pour chercher tout de suite : menu **Vestora › Rechercher les mises à jour…**. Les mises à jour sont signées, et Vestora refuse tout fichier qui n'a pas été signé par l'auteur. La recherche automatique se désactive dans **Réglages › Mises à jour**. Tes données et tes réglages sont conservés.
 
 ## 📝 Historique des versions
+
+### 0.3.1
+- Nouveau : dans les Réglages, l'**Apparence** (Système, Clair, Sombre) se choisit d'un clic, et le texte des listes a la même taille que le reste.
+- Nouveau : une mise à jour s'ouvre dans une **fenêtre avec ses nouveautés**, depuis la ligne **Mises à jour** ou le menu **Vestora › Rechercher les mises à jour…**, même app verrouillée.
+- **Simulateur** : si le foyer de l'année n'est pas renseigné, celui de l'année précédente est repris et signalé, au lieu d'un revenu nul qui sous-estimait l'impôt.
+- Correction : le simulateur et le tableau de bord ignoraient les revenus fiscaux de référence lus dans les avis importés, contrairement à l'écran Fiscalité (lissage de la CEHR).
+- Correction : dans la comparaison d'une vente en deux fois, les moins-values reportées pouvaient compter deux fois.
+- Correction : réimporter un avis corrigé ne mettait pas toujours à jour l'année suivante, et réimporter une déclaration effaçait le rôle choisi pour une case inconnue.
+- Correction du **mode masqué** : les frais du broker en dollars et des nombres d'actions, dans certains messages, restaient visibles.
+- Correction : après une restauration, les Réglages montraient encore l'action et les splits d'avant.
+- Correction : la vérification des cours pouvait comparer un vesting ancien à une séance bien plus tardive.
+- Retirer une case de la déclaration demande une confirmation.
+- Les erreurs de Twelve Data et des mises à jour s'affichent en français.
 
 ### 0.3.0
 - Un **look commun** avec mes autres apps (Navloom, Nuvora, Flux, Glypho) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.

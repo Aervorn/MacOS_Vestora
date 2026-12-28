@@ -78,6 +78,7 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
   };
 
   const askPassword = path !== null || hasArchive || creating;
+  const passwordLabel = creating ? "Nouveau mot de passe" : path ? "Mot de passe de la sauvegarde" : "Mot de passe";
 
   return (
     <div className="welcome" data-tauri-drag-region>
@@ -89,7 +90,7 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
             : path
               ? path.split("/").pop()
               : hasArchive
-                ? "Saisis le mot de passe de ta sauvegarde."
+                ? "Saisis ton mot de passe pour ouvrir tes données."
                 : "Commence un nouveau portefeuille, ou importe une sauvegarde Vestora. Tu viens de la version 0.1 ? Choisis la dernière dans iCloud Drive › Vestora."}
         </p>
         {touchId && !path && (
@@ -102,8 +103,8 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
             <input
               className="field"
               type="password"
-              placeholder={creating ? "Nouveau mot de passe" : "Mot de passe de la sauvegarde"}
-              aria-label={creating ? "Nouveau mot de passe" : "Mot de passe de la sauvegarde"}
+              placeholder={passwordLabel}
+              aria-label={passwordLabel}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoFocus

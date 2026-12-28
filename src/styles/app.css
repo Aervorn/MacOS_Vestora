@@ -11,7 +11,8 @@ body {
   cursor: default;
   overflow: hidden;
 }
-button, input { font: inherit; color: inherit; }
+/* Les listes aussi : sans cela, WebKit les écrit plus petit que le reste. */
+button, input, select, textarea { font: inherit; color: inherit; }
 input { -webkit-user-select: text; user-select: text; }
 h1 { margin: 0; font-size: 24px; }
 h2 { margin: 0 0 10px; font-size: var(--text-l); }
@@ -251,7 +252,7 @@ hr { margin: 6px 0; border: none; border-top: 1px solid var(--separator); }
 .tag-sellable { --tint: var(--sellable); }
 .tag-holding { --tint: var(--holding); }
 .tag-upcoming { --tint: var(--text-secondary); }
-.overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.35); }
+.overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--backdrop); }
 .modal { display: flex; flex-direction: column; gap: 12px; width: 460px; max-height: 100%; padding: 20px; overflow-y: auto; border: 1px solid var(--separator); border-radius: var(--radius-l); background: var(--bg); box-shadow: var(--shadow-panel); }
 .modal.large { width: 640px; }
 .modal h2 { margin: 0; }
@@ -385,7 +386,7 @@ select.button:disabled { opacity: 0.5; }
 .composition span { flex-basis: 0; min-width: 2px; }
 .part-income { --dot: var(--danger); }
 .part-social { --dot: var(--holding); }
-.part-high { --dot: #9b5de5; }
+.part-high { --dot: var(--violet); }
 .part-fees { --dot: var(--upcoming); }
 .part-net { --dot: var(--sellable); }
 .composition span { background: var(--dot); }
@@ -444,7 +445,7 @@ select.button:disabled { opacity: 0.5; }
 .article { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border-color: color-mix(in srgb, var(--sold) 30%, transparent); }
 .article-head { display: flex; align-items: center; gap: 6px; }
 .article .summary { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tag-en { --tint: #9b5de5; }
+.tag-en { --tint: var(--violet); }
 .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .inline-form .input { flex: 1; min-width: 110px; }
 .spin { animation: spin 1s linear infinite; }
@@ -484,6 +485,12 @@ select.button:disabled { opacity: 0.5; }
 .about .about-pitch { margin-top: 14px; font-size: var(--text-s); line-height: 1.45; }
 .about-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 0; border: none; background: none; color: var(--accent); font-size: var(--text-s); cursor: pointer; }
 
+/* Mise à jour disponible : même fenêtre que Glypho */
+.update-dialog { display: flex; flex-direction: column; width: 480px; max-width: 92vw; max-height: 88vh; padding: 20px; overflow-y: auto; border-radius: var(--radius-card); background: var(--bg-elevated); box-shadow: var(--shadow-menu); }
+.update-dialog h2 { margin: 0 0 14px; font-size: var(--text-l); font-weight: 600; }
+.update-dialog > p { margin: 0; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+.update-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
 /* Axes de la courbe du simulateur */
 .curve-frame { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; padding-top: 8px; }
 .curve-frame .chart-y { min-width: 68px; height: 170px; }
@@ -500,7 +507,7 @@ select.button:disabled { opacity: 0.5; }
 .frise-row.price .frise-track { border-left: 1px solid var(--separator); border-bottom: 1px solid var(--separator); }
 .frise-row.price .frise-label > span:first-child { max-width: 88px; }
 .price-ticks { position: relative; align-self: stretch; width: 38px; margin-right: -6px; font-weight: 400; font-size: var(--text-xs); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
-.price-ticks span { position: absolute; right: 0; translate: 0 -50%; white-space: nowrap; }
+.price-ticks span { font-size: var(--text-xs); position: absolute; right: 0; translate: 0 -50%; white-space: nowrap; }
 .frise-track path.grid { stroke: var(--separator); stroke-width: 1; }
 .frise-track.price-years { height: 20px; font-size: var(--text-xs); color: var(--text-tertiary); }
 .price-years span { position: absolute; top: 0; }

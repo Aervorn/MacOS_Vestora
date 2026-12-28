@@ -256,10 +256,15 @@ pub fn build<Tz: TimeZone>(
         }
     });
 
+    let filled = |year: i32| payload.tax_profiles.iter().any(|p| p.year == year);
     let mut warnings = Vec::new();
     if household.net_taxable_income <= dec!(0) {
         warnings.push(format!(
             "Le foyer {year} n'est pas renseigné : l'impôt sur le revenu est sous-estimé."
+        ));
+    } else if !filled(year) {
+        warnings.push(format!(
+            "Le foyer {year} n'est pas renseigné : celui de l'année précédente est repris."
         ));
     }
     if year_rules.is_provisional {
@@ -268,20 +273,21 @@ pub fn build<Tz: TimeZone>(
         ));
     }
     if unreachable {
-        warnings.push(format!(
-            "Ce net n'est pas atteignable avec les {available} actions cessibles."
-        ));
+        // Sans nombre d'actions : ce message reste affiché en mode masqué.
+        warnings.push("Ce net n'est pas atteignable avec tes actions cessibles.".into());
     }
     if settings.target_net.is_none() && settings.quantity.is_some_and(|q| q > available) {
-        warnings.push(format!(
-            "Seules {available} actions sont cessibles à cette date : la simulation s'arrête là."
-        ));
+        warnings.push(
+            "Tu n'as pas autant d'actions cessibles à cette date : la simulation s'arrête à ton maximum."
+                .into(),
+        );
     }
-    if !excluded.is_empty() {
-        warnings.push(format!(
-            "{} lot(s) sans cours ou taux au vesting sont exclus.",
-            excluded.len()
-        ));
+    match excluded.len() {
+        0 => {}
+        1 => warnings.push("1 lot sans cours ou taux au vesting est exclu.".into()),
+        n => warnings.push(format!(
+            "{n} lots sans cours ou taux au vesting sont exclus."
+        )),
     }
 
     // Seconde moitié l'année suivante, au même cours et au même taux.
@@ -289,7 +295,8 @@ pub fn build<Tz: TimeZone>(
         let next = year + 1;
         let next_rules = rules(payload, next);
         let mut next_household = household_of(payload, next)?;
-        if next_household.net_taxable_income <= dec!(0) {
+        let borrowed = !filled(next) || next_household.net_taxable_income <= dec!(0);
+        if borrowed {
             next_household = household.clone();
             warnings.push(format!(
                 "Vente en deux fois : le foyer {next} n'étant pas renseigné, celui de {year} est repris."
@@ -307,6 +314,7 @@ pub fn build<Tz: TimeZone>(
                 rules: &next_rules,
                 ..current.clone()
             },
+            borrowed,
         );
         parts.net += fx_gain;
         Some(Split {
@@ -391,13 +399,15 @@ struct Parts {
 }
 
 /// Vend la moitié (arrondie au-dessus) maintenant, puis les actions suivantes l'année d'après.
-/// Les frais saisis sont répartis entre les deux ventes selon les quantités.
+/// Les frais saisis sont répartis entre les deux ventes selon les quantités. `borrowed` : le foyer de la
+/// seconde année est celui de la première, dont les moins-values déjà imputées ne servent pas deux fois.
 fn split_sale(
     quantity: Decimal,
     lots: &[SellableLot],
     order: LotOrder,
     now: &SaleContext,
     later: &SaleContext,
+    borrowed: bool,
 ) -> Parts {
     let first = (quantity / dec!(2)).ceil().min(quantity);
     let second = quantity - first;
@@ -418,8 +428,16 @@ fn split_sale(
         .filter(|lot| lot.available > dec!(0))
         .collect();
     let second_part = simulator::allocate(second, &remaining, order);
-    let net = simulator::simulate(&first_part, &with_share(now, first / quantity)).net_proceeds()
-        + simulator::simulate(&second_part, &with_share(later, second / quantity)).net_proceeds();
+    let sold = simulator::simulate(&first_part, &with_share(now, first / quantity));
+    let mut household = later.household.clone();
+    if borrowed {
+        household.carried_losses -= sold.year_with.carried_losses_used;
+    }
+    let later = SaleContext {
+        household: &household,
+        ..with_share(later, second / quantity)
+    };
+    let net = sold.net_proceeds() + simulator::simulate(&second_part, &later).net_proceeds();
     Parts { first, second, net }
 }
 
