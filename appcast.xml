@@ -4,22 +4,34 @@
     <title>Vestora</title>
     <link>https://github.com/Aervorn/MacOS_Vestora</link>
     <item>
-      <title>Vestora 0.3.0</title>
-      <pubDate>Tue, 15 Dec 2026 12:57:07 +0000</pubDate>
-      <sparkle:version>4</sparkle:version>
-      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+      <title>Vestora 0.3.1</title>
+      <pubDate>Mon, 28 Dec 2026 09:28:27 +0000</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>A <b>shared look</b> with my other apps (Navloom, Nuvora, Flux, Glypho): same buttons, windows, About box, menus and colors.</li>
-<li><b>Color themes and font choice</b> in Settings: pick an accent color and any installed font, with a sample sentence underneath.</li>
-<li>Keyboard shortcuts are shown as keys (⌘ ,) in the sidebar.</li>
-<li><b>Updates</b>: the sidebar row shows a dot when a new version exists, and <b>update notes</b> show in the language of the app.</li>
-<li>Errors and confirmations are shown as a banner or a short toast instead of a system box.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Un <b>look commun</b> avec mes autres apps (Navloom, Nuvora, Flux, Glypho) : mêmes boutons, fenêtres, boîte À propos, menus et couleurs.</li>
-<li><b>Thèmes de couleur et choix de la police</b> dans les Réglages : choisis une couleur d'accent et n'importe quelle police installée, avec une phrase d'exemple dessous.</li>
-<li>Les raccourcis clavier s'affichent sous forme de touches (⌘ ,) dans la barre latérale.</li>
-<li><b>Mises à jour</b> : la ligne de la barre latérale affiche un point quand une nouvelle version existe, et les <b>notes de version</b> s'affichent dans la langue de l'app.</li>
-<li>Les erreurs et confirmations s'affichent dans un bandeau ou un court message plutôt que dans une boîte du système.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.3.0/Vestora-0.3.0.dmg" type="application/octet-stream" sparkle:edSignature="fSfHMPTJ7zXtVD1N4hsNnAKGZTwB0vn8GlGCTMQsd2sDWVJRoBcduDyM7IxtfS9fc25AOObvdvR+XpHtG/cgCw==" length="14147242" />
+      <description><![CDATA[<ul><li>New: in Settings, the <b>appearance</b> (System, Light, Dark) is one click away, and the text of the pop-up menus has the same size as the rest.</li>
+<li>New: an update opens in a <b>window with its release notes</b>, from the <b>Mises à jour</b> row or the menu <b>Vestora › Rechercher les mises à jour…</b>, even while the app is locked.</li>
+<li><b>Simulator</b>: when the household of the year isn't filled in, the previous year's is used and flagged, instead of a zero income that underestimated the tax.</li>
+<li>Fix: the simulator and the dashboard ignored the reference incomes read from imported tax notices, unlike the Taxes screen (CEHR smoothing).</li>
+<li>Fix: when comparing a sale split over two years, carried-forward losses could be counted twice.</li>
+<li>Fix: importing a corrected tax notice again didn't always update the following year, and importing a tax return again lost the role chosen for an unknown box.</li>
+<li><b>Hidden mode</b> fix: broker fees in dollars, and share counts in some messages, stayed visible.</li>
+<li>Fix: after restoring a backup, Settings still showed the previous stock and splits.</li>
+<li>Fix: the price check could compare an old vesting with a much later trading day.</li>
+<li>Removing a tax return box asks for confirmation.</li>
+<li>Twelve Data and update errors are shown in French.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : dans les Réglages, l'<b>Apparence</b> (Système, Clair, Sombre) se choisit d'un clic, et le texte des listes a la même taille que le reste.</li>
+<li>Nouveau : une mise à jour s'ouvre dans une <b>fenêtre avec ses nouveautés</b>, depuis la ligne <b>Mises à jour</b> ou le menu <b>Vestora › Rechercher les mises à jour…</b>, même app verrouillée.</li>
+<li><b>Simulateur</b> : si le foyer de l'année n'est pas renseigné, celui de l'année précédente est repris et signalé, au lieu d'un revenu nul qui sous-estimait l'impôt.</li>
+<li>Correction : le simulateur et le tableau de bord ignoraient les revenus fiscaux de référence lus dans les avis importés, contrairement à l'écran Fiscalité (lissage de la CEHR).</li>
+<li>Correction : dans la comparaison d'une vente en deux fois, les moins-values reportées pouvaient compter deux fois.</li>
+<li>Correction : réimporter un avis corrigé ne mettait pas toujours à jour l'année suivante, et réimporter une déclaration effaçait le rôle choisi pour une case inconnue.</li>
+<li>Correction du <b>mode masqué</b> : les frais du broker en dollars et des nombres d'actions, dans certains messages, restaient visibles.</li>
+<li>Correction : après une restauration, les Réglages montraient encore l'action et les splits d'avant.</li>
+<li>Correction : la vérification des cours pouvait comparer un vesting ancien à une séance bien plus tardive.</li>
+<li>Retirer une case de la déclaration demande une confirmation.</li>
+<li>Les erreurs de Twelve Data et des mises à jour s'affichent en français.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.3.1/Vestora-0.3.1.dmg" type="application/octet-stream" sparkle:edSignature="RJWE+dvi2ftJU8DeHSwYVJzh3qeavzVoW6nELV8q8s5a6PQDw8PSz3dj33HSyGGzpIE2h02CzvmDif6HoCU/CA==" length="14137709" />
     </item>
   </channel>
 </rss>
