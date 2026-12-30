@@ -1,11 +1,9 @@
 import {
-  Calculator, ChartNoAxesColumn, Layers, Newspaper, Receipt, RefreshCw, Settings, SlidersHorizontal, TrendingUp, Users,
+  Calculator, ChartNoAxesColumn, Layers, Newspaper, Receipt, Settings, SlidersHorizontal, TrendingUp, Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { getVersion } from "@tauri-apps/api/app";
 import { api } from "../api";
-import { Keys } from "aervorn-ui";
-import { checkForUpdates, openUpdate, updatesEnabled, useUpdater } from "../updater";
+import { Keys, UpdateRow } from "aervorn-ui";
+import { updater } from "../updater";
 
 const HOUSEHOLD = [
   ["tax", "Fiscalité", Calculator],
@@ -37,21 +35,6 @@ interface Props {
 const count = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props) {
-  const updater = useUpdater();
-  const [version, setVersion] = useState("");
-  useEffect(() => void getVersion().then(setVersion), []);
-  const available = updater.status === "available" || updater.status === "installing";
-  const update = updater.status === "installing"
-    ? "Installation…"
-    : available
-    ? `Mise à jour ${updater.version}`
-    : updater.status === "checking"
-      ? "Recherche…"
-      : updater.status === "upToDate"
-        ? "Vestora est à jour"
-        : updatesEnabled
-          ? "Mises à jour"
-          : "Version";
   const reveal = () => void api.backupState().then((state) => api.open(state.dataFolder));
   return (
     <nav className="sidebar" aria-label="Sections">
@@ -99,15 +82,7 @@ export default function Sidebar({ demo, grants, lots, screen, onScreen }: Props)
         >
           <Settings size={15} /> <span>Réglages</span> <Keys combo="⌘," />
         </button>
-        <button
-          className={available ? "nav-item update" : "nav-item"}
-          onClick={() => (available ? openUpdate() : void checkForUpdates("row"))}
-          disabled={!updatesEnabled || updater.status === "installing"}
-          title={version ? `Version ${version}` : undefined}
-        >
-          {available ? <i className="update-dot" /> : <RefreshCw size={15} />} <span>{update}</span>
-          {!available && <small>{version}</small>}
-        </button>
+        <UpdateRow updater={updater} />
         <button className="foot-summary" onClick={reveal} title={demo ? "Portefeuille et cours fictifs" : "Afficher les données dans le Finder"} disabled={demo}>
           <span className="foot-summary-badge">Ve</span>
           <span className="foot-summary-text">

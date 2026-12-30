@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { confirm, open } from "@tauri-apps/plugin-dialog";
-import { getVersion } from "@tauri-apps/api/app";
-import { Cloud, Download, Newspaper, PanelTop, Pencil, Settings2, Split as SplitIcon, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
+import { Cloud, Newspaper, PanelTop, Pencil, Settings2, Split as SplitIcon, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
 import { api, type BackupState, type Edited, type Preferences, type SettingValue, type View } from "../api";
 import { AGES } from "./News";
 import { applyFont, applyTheme, savedFont, savedTheme, THEMES, type ThemeChoice } from "../preferences";
@@ -9,9 +8,10 @@ import { applyAppearance, savedAppearance, type Appearance } from "../appearance
 import { decimal } from "./Form";
 import Segmented from "./Segmented";
 import { useEditor } from "./useEditor";
+import { useDraft } from "../drafts";
 import * as show from "../format";
-import { autoCheck, checkForUpdates, openUpdate, setAutoCheck, updatesEnabled, useUpdater } from "../updater";
-import { errorText } from "aervorn-ui";
+import { updater } from "../updater";
+import { errorText, UpdateSettings } from "aervorn-ui";
 
 interface Props {
   view: View;
@@ -20,8 +20,6 @@ interface Props {
 }
 
 const stamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
-/* Plus court, pour tenir à côté d'un bouton. */
-const shortStamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
 const when = (at: string) => stamp.format(new Date(at));
 
 /** Un groupe de réglages : une carte dont l'icône du titre prend la teinte, comme dans Nuvora et Glypho. */
@@ -99,7 +97,7 @@ export default function Settings({ view, onEdited, onView }: Props) {
           </div>
           <div className="settings-column">
             <Backups demo={view.demo} onRestored={onRestored} />
-            <Updates />
+            <UpdateSettings updater={updater} />
           </div>
           <div className="settings-column">
             <Panel title="Barre des menus" icon={PanelTop} tint="sold">
@@ -155,6 +153,8 @@ function General({ demo }: { demo: boolean }) {
   const [asking, setAsking] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
+  useDraft(asking && password !== "");
 
   const reload = useCallback(() => {
     api.status().then(setAccess).catch(() => undefined);
@@ -266,6 +266,8 @@ function Market({ view, preferences, set, onView }: {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
+  useDraft(symbol !== preferences.symbol || name !== preferences.name || key !== "");
+
   const stock = (event: FormEvent) => {
     event.preventDefault();
     set("stock.symbol", { string: symbol });
@@ -333,6 +335,8 @@ function Splits({ preferences, run }: { preferences: Preferences; run: ReturnTyp
   const [note, setNote] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
 
+  useDraft(!!(editing || date || ratio || note));
+
   const reset = () => {
     setEditing(null);
     setDate("");
@@ -399,6 +403,7 @@ function Backups({ demo, onRestored }: { demo: boolean; onRestored: (view: View)
   const [status, setStatus] = useState("");
   const [restoring, setRestoring] = useState<string | null>(null);
   const [password, setPassword] = useState("");
+  useDraft(restoring !== null);
 
   const reload = useCallback(() => {
     api.backupState().then(setState).catch((e) => setStatus(errorText(e)));
@@ -475,38 +480,6 @@ function Backups({ demo, onRestored }: { demo: boolean; onRestored: (view: View)
       <Group title="Données sur ce Mac">
         <p className="setting-path">{state.dataFolder.replace(/^\/Users\/[^/]+/, "~")}</p>
         <button className="button" onClick={() => void act(() => api.open(state.dataFolder))}>Afficher dans le Finder</button>
-      </Group>
-    </Panel>
-  );
-}
-
-function Updates() {
-  const updater = useUpdater();
-  const [auto, setAuto] = useState(autoCheck);
-  const [installed, setInstalled] = useState("");
-  useEffect(() => void getVersion().then(setInstalled), []);
-  const busy = updater.status === "checking" || updater.status === "installing";
-  return (
-    <Panel title="Mises à jour" icon={Download} tint="sellable">
-      <Group footer={updatesEnabled ? "Rien ne s'installe sans ton accord." : "Désactivées en développement : seule l'app publiée se met à jour."}>
-        <Row label="Version installée"><span className="muted">{installed}</span></Row>
-        <Toggle
-          label="Chercher automatiquement, une fois par jour"
-          checked={auto}
-          onChange={(on) => {
-            setAutoCheck(on);
-            setAuto(on);
-          }}
-        />
-        <Row label={<span className="muted">{updater.lastCheck ? `Dernière recherche : ${shortStamp.format(updater.lastCheck)}` : "Jamais cherché."}</span>}>
-          {updater.status === "available" ? (
-            <button className="button primary" onClick={openUpdate}>Voir la {updater.version}</button>
-          ) : (
-            <button className="button" disabled={busy || !updatesEnabled} onClick={() => void checkForUpdates("request")}>
-              {updater.status === "checking" ? "Recherche…" : updater.status === "installing" ? "Installation…" : "Rechercher maintenant"}
-            </button>
-          )}
-        </Row>
       </Group>
     </Panel>
   );

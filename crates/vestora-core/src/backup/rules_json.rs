@@ -102,6 +102,10 @@ pub fn read(data: &[u8], year: i32) -> TaxRules {
         donation_other_rate,
         donation_other_income_limit
     );
+    // Ce plafond ne se modifie pas dans l'app : des paramètres enregistrés avant son relèvement gardent l'ancien.
+    rules.donation_hardship_cap = rules
+        .donation_hardship_cap
+        .max(TaxRules::defaults(stored.year).donation_hardship_cap);
     // Absent de paramètres complets : la contribution différentielle ne s'applique pas.
     if has_brackets {
         rules.cdhr_rate = stored.cdhr_rate.map(|n| n.0);
@@ -175,5 +179,19 @@ mod tests {
             let rules = TaxRules::defaults(year);
             assert_eq!(read(&write(&rules), year), rules);
         }
+    }
+
+    #[test]
+    fn ancien_plafond_des_dons_releve() {
+        for year in [2025, 2026] {
+            let mut rules = TaxRules::defaults(year);
+            rules.donation_hardship_cap = Decimal::from(1000);
+            assert_eq!(read(&write(&rules), year), TaxRules::defaults(year));
+        }
+        let rules = TaxRules::defaults(2024);
+        assert_eq!(
+            read(&write(&rules), 2024).donation_hardship_cap,
+            Decimal::from(1000)
+        );
     }
 }

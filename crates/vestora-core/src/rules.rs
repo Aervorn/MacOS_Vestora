@@ -53,7 +53,10 @@ pub struct TaxRules {
     pub home_employment_cap_per_child: Decimal,
     pub home_employment_cap_max: Decimal,
     pub donation_hardship_rate: Decimal,
+    /// Plafond annuel des dons à 75 %.
     pub donation_hardship_cap: Decimal,
+    /// Sous-plafond des dons faits jusqu'au 13 octobre 2025 (revenus 2025 seulement).
+    pub donation_hardship_early_cap: Option<Decimal>,
     pub donation_other_rate: Decimal,
     pub donation_other_income_limit: Decimal,
 }
@@ -101,6 +104,7 @@ impl TaxRules {
             home_employment_cap_max: dec!(15000),
             donation_hardship_rate: dec!(0.75),
             donation_hardship_cap: dec!(1000),
+            donation_hardship_early_cap: None,
             donation_other_rate: dec!(0.66),
             donation_other_income_limit: dec!(0.20),
         }
@@ -125,6 +129,10 @@ impl TaxRules {
         rules.cdhr_rate = Some(dec!(0.20));
         rules.salary_deduction_min = dec!(509);
         rules.salary_deduction_max = dec!(14426);
+        // Dons à 75 % : 2 000 € par an, dont 1 000 € au plus pour ceux faits jusqu'au 13 octobre 2025
+        // (BOI-IR-RICI-250-30).
+        rules.donation_hardship_cap = dec!(2000);
+        rules.donation_hardship_early_cap = (year == 2025).then_some(dec!(1000));
         rules.is_provisional = year > 2025;
         rules.year = year;
         rules

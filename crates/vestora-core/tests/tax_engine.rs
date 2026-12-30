@@ -275,3 +275,42 @@ fn cases_de_la_declaration() {
     assert_eq!(s.net_taxable_income(), dec!(55491));
     assert_eq!(s.social_base(), dec!(0));
 }
+
+/// Réductions retenues pour des dons aux personnes en difficulté (cases 7UD et 7UQ), avec un impôt et un
+/// revenu suffisants.
+fn hardship_reduction(year: i32, early: Decimal, late: Decimal) -> Decimal {
+    let rules = TaxRules::defaults(year);
+    let kind = |code| BoxKind::of_code(code).unwrap();
+    let s = DeclarationSummary::compute(
+        &[
+            (BoxKind::Salary1, dec!(80000)),
+            (kind("7UD"), early),
+            (kind("7UQ"), late),
+        ],
+        &rules,
+    );
+    let mut h = Household::new(s.net_taxable_income(), dec!(1), false);
+    h.declaration = Some(s);
+    notice(&compute(&[], &h, &rules), &h, &rules).reductions_used
+}
+
+/// BOI-IR-RICI-250-30 : 75 % jusqu'au plafond, 66 % au-delà.
+#[test]
+fn plafond_des_dons_a_75_pour_cent() {
+    let none = dec!(0);
+    assert_eq!(hardship_reduction(2024, dec!(2000), none), dec!(1410));
+    assert_eq!(hardship_reduction(2026, dec!(1000), none), dec!(750));
+    assert_eq!(hardship_reduction(2026, dec!(2000), none), dec!(1500));
+    assert_eq!(hardship_reduction(2026, dec!(2500), none), dec!(1830));
+}
+
+/// 2025 : 2 000 € sur l'année, dont 1 000 € au plus jusqu'au 13 octobre.
+#[test]
+fn double_plafond_des_dons_de_2025() {
+    let none = dec!(0);
+    assert_eq!(hardship_reduction(2025, dec!(2000), none), dec!(1410));
+    assert_eq!(hardship_reduction(2025, none, dec!(2000)), dec!(1500));
+    assert_eq!(hardship_reduction(2025, dec!(600), dec!(1000)), dec!(1200));
+    // 1 000 + 1 000 à 75 %, le reste (500 + 500) à 66 %.
+    assert_eq!(hardship_reduction(2025, dec!(1500), dec!(1500)), dec!(2160));
+}

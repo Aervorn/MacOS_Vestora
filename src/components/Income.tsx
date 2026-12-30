@@ -4,6 +4,7 @@ import { Calculator, FileUp, ListChecks, Mail, Plus, Stamp, Trash2, Users, Circl
 import { taxApi, type IncomeScreen, type Notice, type ProfileField, type ReadDeclaration } from "../api";
 import { count, publicEur, type Format } from "../format";
 import { decimal, Modal } from "./Form";
+import { useDraft } from "../drafts";
 import { Line, NumberField, PageHead, Panel, useScreen, type Run, type ScreenProps } from "./Household";
 import { errorText } from "aervorn-ui";
 
@@ -221,6 +222,7 @@ function BoxesEditor({ data, masked, run }: { data: IncomeScreen; masked: boolea
   const [amount, setAmount] = useState("");
   const [kind, setKind] = useState("otherIncome");
   const [note, setNote] = useState("");
+  useDraft(!!(code || amount || note));
   const normalized = code.trim().toUpperCase();
   const valid = /^[0-9][A-Z]{2}$/.test(normalized);
   const known = data.catalog.find((entry) => entry.code === normalized);

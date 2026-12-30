@@ -82,12 +82,8 @@ button.nav-item:hover { background: var(--hover); }
 .sidebar-foot { display: flex; flex: none; flex-direction: column; gap: 1px; padding: 8px 12px 12px; border-top: 1px solid var(--separator); }
 .sidebar-foot .nav-item { color: var(--text-secondary); }
 .sidebar-foot .nav-item.active { color: var(--text); }
-.sidebar-foot .nav-item:hover:not(:disabled) { color: var(--text); }
-.sidebar-foot .nav-item:disabled { opacity: 1; }
-.sidebar-foot .nav-item.update { color: var(--accent); font-weight: 500; }
+.sidebar-foot .nav-item:hover { color: var(--text); }
 .sidebar-foot .nav-item > span:not(.keys) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sidebar-foot small { color: var(--text-tertiary); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
-.update-dot { flex: none; width: 7px; height: 7px; margin: 0 4px; border-radius: 50%; background: var(--accent); }
 /* Raccourci en touches séparées (composant Keys, comme Nuvora et Glypho) */
 .keys { display: inline-flex; flex-shrink: 0; gap: 3px; }
 .foot-summary {
@@ -484,12 +480,6 @@ select.button:disabled { opacity: 0.5; }
 .about .about-version { margin-top: 2px; font-size: var(--text-s); color: var(--text-secondary); user-select: text; -webkit-user-select: text; }
 .about .about-pitch { margin-top: 14px; font-size: var(--text-s); line-height: 1.45; }
 .about-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 0; border: none; background: none; color: var(--accent); font-size: var(--text-s); cursor: pointer; }
-
-/* Mise à jour disponible : même fenêtre que Glypho */
-.update-dialog { display: flex; flex-direction: column; width: 480px; max-width: 92vw; max-height: 88vh; padding: 20px; overflow-y: auto; border-radius: var(--radius-card); background: var(--bg-elevated); box-shadow: var(--shadow-menu); }
-.update-dialog h2 { margin: 0 0 14px; font-size: var(--text-l); font-weight: 600; }
-.update-dialog > p { margin: 0; line-height: 1.5; user-select: text; -webkit-user-select: text; }
-.update-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
 /* Axes de la courbe du simulateur */
 .curve-frame { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; padding-top: 8px; }

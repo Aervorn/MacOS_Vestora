@@ -226,11 +226,14 @@ pub fn notice(result: &TaxResult, household: &Household, rules: &TaxRules) -> No
     n.reference_income = result.estimated_rfr;
 
     // Réductions : dons (75 % puis 66 %), autres réductions saisies.
-    let hardship_base = declaration
-        .donations_hardship
+    let early = declaration.donations_hardship;
+    let late = declaration.donations_hardship_late;
+    let hardship_base = (rules
+        .donation_hardship_early_cap
+        .map_or(early, |cap| early.min(cap))
+        + late)
         .min(rules.donation_hardship_cap);
-    let other_donations = (declaration.donations_other + declaration.donations_hardship
-        - hardship_base)
+    let other_donations = (declaration.donations_other + early + late - hardship_base)
         .min(n.taxable_income * rules.donation_other_income_limit);
     let reductions = round(hardship_base * rules.donation_hardship_rate, 0)
         + round(other_donations * rules.donation_other_rate, 0)

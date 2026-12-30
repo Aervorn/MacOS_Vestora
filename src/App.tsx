@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { save } from "@tauri-apps/plugin-dialog";
-import { showToast, Toaster } from "aervorn-ui";
+import { errorText, showToast, Toaster, UpdateDialog } from "aervorn-ui";
 import { api, type Edited, type Registers, type View } from "./api";
 import { formatter } from "./format";
 import Welcome from "./components/Welcome";
@@ -16,11 +16,9 @@ import Income from "./components/Income";
 import Frise from "./components/Frise";
 import News from "./components/News";
 import Settings from "./components/Settings";
-import { checkForUpdates, watchUpdates } from "./updater";
+import { updater } from "./updater";
 import Toolbar from "./components/Toolbar";
 import About from "./components/About";
-import UpdateDialog from "./components/UpdateDialog";
-import { errorText } from "aervorn-ui";
 
 const TITLES: Record<Screen, string> = {
   dashboard: "Tableau de bord",
@@ -48,12 +46,14 @@ export default function App() {
   const [newsMaxAge, setNewsMaxAge] = useState(30);
 
   useEffect(() => void api.setMasked(masked), [masked]);
-  useEffect(() => watchUpdates(), []);
+  useEffect(() => updater.start(), []);
   // Menu de macOS. Verrouillée, les réglages attendent le déverrouillage : l'écran d'accueil reste.
   useEffect(() => {
     const listening = [
       listen("menu-about", () => setAbout(true)),
-      listen("menu-update", () => void checkForUpdates("request")),
+      listen("menu-update", () => void updater.check("request")),
+      // Fenêtre fermée, macOS suspend les minuteries de la page : Rust la réveille.
+      listen("update-due", () => updater.checkIfDue()),
       listen("menu-settings", () => setScreen("settings")),
     ];
     return () => listening.forEach((l) => void l.then((stop) => stop()));
@@ -135,7 +135,7 @@ export default function App() {
   const dialogs = (
     <>
       {about && <About onClose={() => setAbout(false)} />}
-      <UpdateDialog />
+      <UpdateDialog updater={updater} />
       <Toaster />
     </>
   );

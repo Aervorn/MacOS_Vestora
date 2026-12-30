@@ -3,6 +3,7 @@ import { confirm, open } from "@tauri-apps/plugin-dialog";
 import { Fingerprint } from "lucide-react";
 import { api, type View } from "../api";
 import { errorText } from "aervorn-ui";
+import { useDraft } from "../drafts";
 
 export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view: View) => void }) {
   const [canTouchId, setCanTouchId] = useState(false);
@@ -17,6 +18,8 @@ export default function Welcome({ auto, onOpen }: { auto: boolean; onOpen: (view
   /* Première utilisation sans sauvegarde : on choisit un mot de passe. */
   const [creating, setCreating] = useState(false);
   const [confirmation, setConfirmation] = useState("");
+
+  useDraft(creating && password !== "");
 
   const run = async (action: () => Promise<View>) => {
     setBusy(true);

@@ -62,6 +62,20 @@ fn lecture_de_la_declaration() {
     assert_eq!(import::year(DECLARATION), Some(2024));
 }
 
+/// Case créée pour les dons faits à partir du 14 octobre 2025.
+#[test]
+fn case_7uq_importee() {
+    let text = "Déclaration des revenus 2025
+7UD Dons aux personnes en difficulté : 600
+7UQ Dons aux personnes en difficulté à compter du 14.10.2025 : 1000
+";
+    let boxes = import::declaration(text).boxes;
+    assert_eq!(boxes.len(), 2);
+    assert!(boxes[1].known());
+    assert_eq!(boxes[1].kind(), BoxKind::DonationHardshipLate);
+    assert_eq!(boxes[1].amount, dec!(1000));
+}
+
 #[test]
 fn ce_que_donnent_les_cases() {
     let s = summary();

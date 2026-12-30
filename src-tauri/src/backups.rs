@@ -1,7 +1,7 @@
 //! Sauvegarde automatique dans iCloud Drive (ou un dossier choisi). Une sauvegarde est une copie
 //! chiffrée des données, avec le même mot de passe, restaurable comme une importation.
 
-use crate::{data_file, store, App, CLOSED};
+use crate::{data_file, store, writes, App, CLOSED};
 use chrono::{Local, NaiveDate};
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -99,6 +99,7 @@ pub fn backup_state(app: AppHandle) -> Result<BackupState, String> {
 
 #[tauri::command(async)]
 pub fn set_backup(app: AppHandle, auto: bool) -> Result<(), String> {
+    let _writing = writes::begin();
     let mut config = config(&app);
     config.off = !auto;
     keep(&app, &config)
@@ -107,6 +108,7 @@ pub fn set_backup(app: AppHandle, auto: bool) -> Result<(), String> {
 /// Vide : revenir à iCloud Drive.
 #[tauri::command(async)]
 pub fn set_backup_folder(app: AppHandle, path: Option<String>) -> Result<(), String> {
+    let _writing = writes::begin();
     let mut config = config(&app);
     config.folder = path.map(PathBuf::from);
     // Le nouveau dossier doit recevoir une sauvegarde, même sans changement.
@@ -117,6 +119,7 @@ pub fn set_backup_folder(app: AppHandle, path: Option<String>) -> Result<(), Str
 
 /// `force` : sauvegarder maintenant, même sans changement.
 fn write(app: &AppHandle, state: &App, force: bool) -> Result<(), String> {
+    let _writing = writes::begin();
     let mut config = config(app);
     let today = Local::now().date_naive();
     if !force && (config.off || config.last_day == Some(today)) {

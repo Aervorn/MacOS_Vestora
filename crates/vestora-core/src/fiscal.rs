@@ -381,7 +381,9 @@ pub fn income<Tz: TimeZone>(
             net_taxable_income: m(s.net_taxable_income()),
             flat_income: positive(s.flat_income),
             social_base: m(s.social_base()),
-            donations: positive(s.donations_hardship + s.donations_other),
+            donations: positive(
+                s.donations_hardship + s.donations_hardship_late + s.donations_other,
+            ),
             childcare: positive(s.childcare.iter().copied().sum()),
             childcare_retained: m(s
                 .childcare
@@ -408,7 +410,8 @@ pub fn income<Tz: TimeZone>(
             .collect(),
         kinds: declaration::KINDS
             .iter()
-            .filter(|k| k.0 != BoxKind::ShareSale)
+            // La case 7UQ est au catalogue : son rôle ne se choisit pas à la main.
+            .filter(|k| !matches!(k.0, BoxKind::ShareSale | BoxKind::DonationHardshipLate))
             .map(|k| KindEntry {
                 id: k.1,
                 label: k.2,

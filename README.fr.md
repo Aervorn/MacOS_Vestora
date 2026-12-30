@@ -185,9 +185,16 @@ Aucune de ces requêtes ne contient tes quantités, tes montants ou tes revenus.
 
 ## 🔄 Mettre à jour
 
-Vestora se met à jour toute seule : elle cherche une nouvelle version une fois par jour et la signale en bas de la barre latérale. Clique cette ligne pour lire ses nouveautés et l'installer. Pour chercher tout de suite : menu **Vestora › Rechercher les mises à jour…**. Les mises à jour sont signées, et Vestora refuse tout fichier qui n'a pas été signé par l'auteur. La recherche automatique se désactive dans **Réglages › Mises à jour**. Tes données et tes réglages sont conservés.
+Vestora se met à jour toute seule : elle cherche une nouvelle version à chaque lancement, puis toutes les 24 heures, et la signale en bas de la barre latérale. Clique cette ligne pour lire ses nouveautés et l'installer. Pour chercher tout de suite : menu **Vestora › Rechercher les mises à jour…**. Les mises à jour sont signées, et Vestora refuse tout fichier qui n'a pas été signé par l'auteur. La recherche automatique se désactive dans **Réglages › Mises à jour**. Tes données et tes réglages sont conservés.
 
 ## 📝 Historique des versions
+
+### 0.4.0
+- **Mises à jour** : Vestora cherche maintenant une nouvelle version à chaque lancement, puis toutes les 24 heures, même fenêtre fermée. Ton choix pour la recherche automatique est gardé.
+- **Mises à jour** : à partir de la prochaine, la ligne de la barre latérale montre l'avancement du téléchargement, et Vestora revient au premier plan après l'installation.
+- **Mises à jour** : Vestora ne se relance pas pendant une saisie : elle te le signale, et tu relances quand tu as fini. En quittant, elle attend la fin d'un enregistrement ou d'une sauvegarde en cours.
+- Nouveau : la case **7UQ** (dons aux personnes en difficulté faits à partir du 14 octobre 2025) est reconnue, à la saisie et à l'import de la déclaration.
+- Correction : le plafond des **dons à 75 %** est de 2 000 € par an depuis les revenus 2025, dont 1 000 € au plus pour les dons faits jusqu'au 13 octobre 2025. Vestora s'arrêtait à 1 000 € et sous-estimait la réduction d'impôt.
 
 ### 0.3.1
 - Nouveau : dans les Réglages, l'**Apparence** (Système, Clair, Sombre) se choisit d'un clic, et le texte des listes a la même taille que le reste.

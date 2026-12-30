@@ -185,9 +185,16 @@ None of these requests contains your quantities, amounts or income.
 
 ## 🔄 Updating
 
-Vestora updates itself: it checks for a new version once a day and shows it at the bottom of the sidebar. Click that row to read what's new and install it. To check right away, use the menu **Vestora › Rechercher les mises à jour…**. Updates are signed, and Vestora refuses any file that wasn't signed by the author. Automatic checking can be turned off in **Settings › Updates**. Your data and settings are kept.
+Vestora updates itself: it checks for a new version each time it opens, then every 24 hours, and shows it at the bottom of the sidebar. Click that row to read what's new and install it. To check right away, use the menu **Vestora › Rechercher les mises à jour…**. Updates are signed, and Vestora refuses any file that wasn't signed by the author. Automatic checking can be turned off in **Settings › Updates**. Your data and settings are kept.
 
 ## 📝 Changelog
+
+### 0.4.0
+- **Updates**: Vestora now checks for a new version each time it opens, then every 24 hours, even with its window closed. Your choice for automatic checking is kept.
+- **Updates**: starting with the next one, the sidebar row shows the download progress, and Vestora comes back to the front once it is installed.
+- **Updates**: Vestora doesn't restart while you're filling something in: it tells you, and you restart it when you're done. When quitting, it waits for a save or backup in progress to finish.
+- New: box **7UQ** (donations to organizations helping people in need, made from October 14, 2025) is recognized, both when typed and when importing your tax return.
+- Fix: the cap on **donations at 75%** is €2,000 a year from 2025 income on, with at most €1,000 for donations made up to October 13, 2025. Vestora stopped at €1,000 and underestimated the tax reduction.
 
 ### 0.3.1
 - New: in Settings, the **appearance** (System, Light, Dark) is one click away, and the text of the pop-up menus has the same size as the rest.

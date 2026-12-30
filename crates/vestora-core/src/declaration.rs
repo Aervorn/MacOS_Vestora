@@ -15,7 +15,10 @@ pub enum BoxKind {
     FlatIncome,
     AlreadySocial,
     Deduction,
+    /// Dons à 75 % ; pour 2025, ceux faits jusqu'au 13 octobre.
     DonationHardship,
+    /// Dons à 75 % faits à partir du 14 octobre 2025.
+    DonationHardshipLate,
     DonationOther,
     Childcare,
     HomeEmployment,
@@ -38,6 +41,7 @@ pub struct DeclarationSummary {
     pub flat_income: Decimal,
     pub already_social: Decimal,
     pub donations_hardship: Decimal,
+    pub donations_hardship_late: Decimal,
     pub donations_other: Decimal,
     pub childcare: Vec<Decimal>,
     pub home_employment: Decimal,
@@ -48,7 +52,7 @@ pub struct DeclarationSummary {
 }
 
 /// (rôle, nom enregistré, intitulé, famille d'affichage), dans l'ordre de la déclaration.
-pub const KINDS: [(BoxKind, &str, &str, &str); 16] = [
+pub const KINDS: [(BoxKind, &str, &str, &str); 17] = [
     (
         BoxKind::Salary1,
         "salary1",
@@ -89,6 +93,12 @@ pub const KINDS: [(BoxKind, &str, &str, &str); 16] = [
         BoxKind::DonationHardship,
         "donationHardship",
         "Dons, personnes en difficulté",
+        "Réductions d'impôt",
+    ),
+    (
+        BoxKind::DonationHardshipLate,
+        "donationHardshipLate",
+        "Dons, personnes en difficulté (à partir du 14 octobre 2025)",
         "Réductions d'impôt",
     ),
     (
@@ -196,6 +206,10 @@ pub const CATALOG: &[(&str, &str)] = &[
         "Cotisations retraite d'entreprise, déclarant 2 (plafond épargne retraite)",
     ),
     ("7UD", "Dons aux personnes en difficulté"),
+    (
+        "7UQ",
+        "Dons aux personnes en difficulté, à partir du 14 octobre 2025",
+    ),
     ("7UF", "Autres dons"),
     ("7GA", "Frais de garde, 1er enfant de moins de 6 ans"),
     ("7GB", "Frais de garde, 2e enfant de moins de 6 ans"),
@@ -287,6 +301,7 @@ impl BoxKind {
             "6DE" | "6GI" | "6GU" | "6NS" | "6NT" => Self::Deduction,
             "6QS" | "6QT" => Self::Info,
             "7UD" => Self::DonationHardship,
+            "7UQ" => Self::DonationHardshipLate,
             "7UF" => Self::DonationOther,
             "7GA" | "7GB" | "7GC" => Self::Childcare,
             "7DB" => Self::HomeEmployment,
@@ -323,6 +338,7 @@ impl DeclarationSummary {
                 BoxKind::AlreadySocial => s.already_social += amount,
                 BoxKind::Deduction => s.deductions += amount,
                 BoxKind::DonationHardship => s.donations_hardship += amount,
+                BoxKind::DonationHardshipLate => s.donations_hardship_late += amount,
                 BoxKind::DonationOther => s.donations_other += amount,
                 BoxKind::Childcare => s.childcare.push(amount),
                 BoxKind::HomeEmployment => s.home_employment += amount,

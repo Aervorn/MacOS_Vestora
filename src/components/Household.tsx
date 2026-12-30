@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Change, Edited } from "../api";
 import { useEditor } from "./useEditor";
+import { useDraft } from "../drafts";
 import { decimal, shown } from "./Form";
 import type { Format } from "../format";
 import { errorText } from "aervorn-ui";
@@ -110,6 +111,7 @@ export function NumberField({ label, name, value, unit, masked, placeholder, onC
   const initial = value === "0" ? "" : shown(value);
   const [text, setText] = useState(initial);
   useEffect(() => setText(initial), [initial]);
+  useDraft(text !== initial);
   const commit = () => {
     if (text === initial) return;
     const next = text.trim() === "" ? null : decimal(text);

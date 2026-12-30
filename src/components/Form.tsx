@@ -1,4 +1,5 @@
 import { useEffect, type FormEvent, type ReactNode } from "react";
+import { useDraft } from "../drafts";
 
 /** « 1 234,5 » devient « 1234.5 » ; null si ce n'est pas un nombre positif. */
 export function decimal(text: string): string | null {
@@ -52,6 +53,7 @@ interface ModalProps {
 }
 
 export function Modal({ title, large, error, canSave, onSave, saveLabel = "Enregistrer", onCancel, children }: ModalProps) {
+  useDraft(!!onSave);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     window.addEventListener("keydown", key);

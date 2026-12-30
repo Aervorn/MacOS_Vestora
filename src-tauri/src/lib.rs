@@ -12,9 +12,11 @@ mod menubar;
 mod news;
 #[cfg(target_os = "macos")]
 mod pdf;
+mod relaunch;
 mod store;
 mod taxes;
 mod window_frame;
+mod writes;
 
 use chrono::{Local, NaiveDate, Utc};
 use rust_decimal::Decimal;
@@ -22,6 +24,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use uuid::Uuid;
 use vestora_core::atelier::{self, Settings, Workshop};
@@ -259,6 +262,7 @@ fn import_archive(
     // Le mot de passe est vérifié d'abord, puis le fichier écrit : la session en cours n'est remplacée
     // que si les deux ont réussi.
     backup::open(&data, &password).map_err(|e| e.to_string())?;
+    let _writing = writes::begin();
     store::replace(&data_file(&app, store::DATA)?, &data)?;
     let mut result = load(&app, &state, &data, &password)?;
     result.errors = remember(&password, touch_id);
@@ -281,6 +285,7 @@ fn create_portfolio(
     if password.chars().count() < 8 {
         return Err("Le mot de passe doit faire au moins 8 caractères.".into());
     }
+    let _writing = writes::begin();
     let mut payload = BackupPayload::empty(env!("CARGO_PKG_VERSION"));
     store::save(&path, &mut payload, &password)?;
     let mut result = load(&app, &state, &read_data(&app)?, &password)?;
@@ -366,6 +371,7 @@ fn mutate<T>(
     state: &App,
     change: impl FnOnce(&mut BackupPayload) -> Result<T, String>,
 ) -> Result<(T, Edited), String> {
+    let _writing = writes::begin();
     let mut guard = state.session.lock().expect("session");
     let session = guard.as_mut().ok_or(CLOSED)?;
     let mut payload = session.payload.clone();
@@ -451,6 +457,7 @@ fn ecb_rate(state: State<'_, App>, date: NaiveDate) -> Result<Decimal, String> {
 /// Sauvegarde chiffrée avec le même mot de passe, restaurable dans l'app Swift.
 #[tauri::command(async)]
 fn export_archive(app: AppHandle, state: State<'_, App>, path: String) -> Result<(), String> {
+    let _writing = writes::begin();
     let guard = state.session.lock().expect("session");
     let session = guard.as_ref().ok_or(CLOSED)?;
     if session.password.is_none() {
@@ -694,9 +701,19 @@ fn lock(app: &AppHandle) {
     let _ = app.emit("locked", ());
 }
 
-/// Actualise les cours même fenêtre fermée, et fait la sauvegarde du jour.
+/// Fenêtre fermée, macOS suspend les minuteries de la page : on lui demande régulièrement de regarder s'il est
+/// l'heure de chercher une mise à jour. C'est elle qui décide (toutes les 24 h, et seulement si l'option est active).
+const UPDATE_TICK: Duration = Duration::from_secs(5 * 60);
+
+/// Actualise les cours même fenêtre fermée, fait la sauvegarde du jour et réveille la recherche de mises à jour.
 fn background(app: AppHandle) {
+    // Pas au lancement : la page fait elle-même sa première recherche, au bout de 4 s.
+    let mut update_tick = Instant::now();
     loop {
+        if update_tick.elapsed() >= UPDATE_TICK {
+            update_tick = Instant::now();
+            let _ = app.emit("update-due", ());
+        }
         let state = app.state::<App>();
         let (due, locked, symbol) = {
             let last = state.last.lock().expect("barre");
@@ -731,7 +748,7 @@ fn background(app: AppHandle) {
         if !locked {
             backups::if_due(&app);
         }
-        std::thread::sleep(std::time::Duration::from_secs(30));
+        std::thread::sleep(Duration::from_secs(30));
     }
 }
 
@@ -822,12 +839,15 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("démarrage de Vestora");
-    app.run(|app, event| {
+    app.run(|app, event| match event {
         #[cfg(target_os = "macos")]
-        if let tauri::RunEvent::Reopen { .. } = event {
-            menubar::show_window(app);
+        tauri::RunEvent::Reopen { .. } => menubar::show_window(app),
+        tauri::RunEvent::ExitRequested { code, .. } => relaunch::exit_requested(code),
+        tauri::RunEvent::Exit => {
+            writes::finish();
+            // En dernier : tout doit être enregistré
+            relaunch::on_exit(app);
         }
-        #[cfg(not(target_os = "macos"))]
-        let _ = (app, event);
+        _ => {}
     });
 }
