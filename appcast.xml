@@ -4,34 +4,22 @@
     <title>Vestora</title>
     <link>https://github.com/Aervorn/MacOS_Vestora</link>
     <item>
-      <title>Vestora 0.3.1</title>
-      <pubDate>Mon, 28 Dec 2026 09:28:27 +0000</pubDate>
-      <sparkle:version>5</sparkle:version>
-      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+      <title>Vestora 0.4.0</title>
+      <pubDate>Wed, 30 Dec 2026 08:02:42 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>New: in Settings, the <b>appearance</b> (System, Light, Dark) is one click away, and the text of the pop-up menus has the same size as the rest.</li>
-<li>New: an update opens in a <b>window with its release notes</b>, from the <b>Mises à jour</b> row or the menu <b>Vestora › Rechercher les mises à jour…</b>, even while the app is locked.</li>
-<li><b>Simulator</b>: when the household of the year isn't filled in, the previous year's is used and flagged, instead of a zero income that underestimated the tax.</li>
-<li>Fix: the simulator and the dashboard ignored the reference incomes read from imported tax notices, unlike the Taxes screen (CEHR smoothing).</li>
-<li>Fix: when comparing a sale split over two years, carried-forward losses could be counted twice.</li>
-<li>Fix: importing a corrected tax notice again didn't always update the following year, and importing a tax return again lost the role chosen for an unknown box.</li>
-<li><b>Hidden mode</b> fix: broker fees in dollars, and share counts in some messages, stayed visible.</li>
-<li>Fix: after restoring a backup, Settings still showed the previous stock and splits.</li>
-<li>Fix: the price check could compare an old vesting with a much later trading day.</li>
-<li>Removing a tax return box asks for confirmation.</li>
-<li>Twelve Data and update errors are shown in French.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Nouveau : dans les Réglages, l'<b>Apparence</b> (Système, Clair, Sombre) se choisit d'un clic, et le texte des listes a la même taille que le reste.</li>
-<li>Nouveau : une mise à jour s'ouvre dans une <b>fenêtre avec ses nouveautés</b>, depuis la ligne <b>Mises à jour</b> ou le menu <b>Vestora › Rechercher les mises à jour…</b>, même app verrouillée.</li>
-<li><b>Simulateur</b> : si le foyer de l'année n'est pas renseigné, celui de l'année précédente est repris et signalé, au lieu d'un revenu nul qui sous-estimait l'impôt.</li>
-<li>Correction : le simulateur et le tableau de bord ignoraient les revenus fiscaux de référence lus dans les avis importés, contrairement à l'écran Fiscalité (lissage de la CEHR).</li>
-<li>Correction : dans la comparaison d'une vente en deux fois, les moins-values reportées pouvaient compter deux fois.</li>
-<li>Correction : réimporter un avis corrigé ne mettait pas toujours à jour l'année suivante, et réimporter une déclaration effaçait le rôle choisi pour une case inconnue.</li>
-<li>Correction du <b>mode masqué</b> : les frais du broker en dollars et des nombres d'actions, dans certains messages, restaient visibles.</li>
-<li>Correction : après une restauration, les Réglages montraient encore l'action et les splits d'avant.</li>
-<li>Correction : la vérification des cours pouvait comparer un vesting ancien à une séance bien plus tardive.</li>
-<li>Retirer une case de la déclaration demande une confirmation.</li>
-<li>Les erreurs de Twelve Data et des mises à jour s'affichent en français.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.3.1/Vestora-0.3.1.dmg" type="application/octet-stream" sparkle:edSignature="RJWE+dvi2ftJU8DeHSwYVJzh3qeavzVoW6nELV8q8s5a6PQDw8PSz3dj33HSyGGzpIE2h02CzvmDif6HoCU/CA==" length="14137709" />
+      <description><![CDATA[<ul><li><b>Updates</b>: Vestora now checks for a new version each time it opens, then every 24 hours, even with its window closed. Your choice for automatic checking is kept.</li>
+<li><b>Updates</b>: starting with the next one, the sidebar row shows the download progress, and Vestora comes back to the front once it is installed.</li>
+<li><b>Updates</b>: Vestora doesn't restart while you're filling something in: it tells you, and you restart it when you're done. When quitting, it waits for a save or backup in progress to finish.</li>
+<li>New: box <b>7UQ</b> (donations to organizations helping people in need, made from October 14, 2025) is recognized, both when typed and when importing your tax return.</li>
+<li>Fix: the cap on <b>donations at 75%</b> is €2,000 a year from 2025 income on, with at most €1,000 for donations made up to October 13, 2025. Vestora stopped at €1,000 and underestimated the tax reduction.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Mises à jour</b> : Vestora cherche maintenant une nouvelle version à chaque lancement, puis toutes les 24 heures, même fenêtre fermée. Ton choix pour la recherche automatique est gardé.</li>
+<li><b>Mises à jour</b> : à partir de la prochaine, la ligne de la barre latérale montre l'avancement du téléchargement, et Vestora revient au premier plan après l'installation.</li>
+<li><b>Mises à jour</b> : Vestora ne se relance pas pendant une saisie : elle te le signale, et tu relances quand tu as fini. En quittant, elle attend la fin d'un enregistrement ou d'une sauvegarde en cours.</li>
+<li>Nouveau : la case <b>7UQ</b> (dons aux personnes en difficulté faits à partir du 14 octobre 2025) est reconnue, à la saisie et à l'import de la déclaration.</li>
+<li>Correction : le plafond des <b>dons à 75 %</b> est de 2 000 € par an depuis les revenus 2025, dont 1 000 € au plus pour les dons faits jusqu'au 13 octobre 2025. Vestora s'arrêtait à 1 000 € et sous-estimait la réduction d'impôt.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Vestora/releases/download/v0.4.0/Vestora-0.4.0.dmg" type="application/octet-stream" sparkle:edSignature="e9g3y00R85GU5EBdenpy92Yq2FXV2AZ0PBf9tploJrlarEjSEN8ebX0vsexE8ZCR7k4p0e3le6/wvLabTpmnCg==" length="14175810" />
     </item>
   </channel>
 </rss>
